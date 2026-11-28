@@ -1,0 +1,483 @@
+/* =========================================================
+   PIZZA PALACE — FOOTER
+   Red + White Brand Theme
+   ========================================================= */
+
+.footer {
+  position: relative;
+
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(200, 16, 46, 0.09),
+      transparent 28%
+    ),
+    linear-gradient(
+      180deg,
+      #0b0b0b 0%,
+      #060606 100%
+    );
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  overflow: hidden;
+}
+
+/* subtle red atmosphere */
+
+.footer::before {
+  content: "";
+
+  position: absolute;
+
+  top: -180px;
+  left: 50%;
+
+  width: 500px;
+  height: 300px;
+
+  transform: translateX(-50%);
+
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(200, 16, 46, 0.08),
+      transparent 70%
+    );
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   TOP
+   ========================================================= */
+
+.footer__top {
+  position: relative;
+  z-index: 1;
+
+  padding: 80px 0 70px;
+}
+
+.footer__container {
+  width: min(
+    calc(100% - (var(--page-padding-desktop) * 2)),
+    var(--container-width)
+  );
+
+  margin-inline: auto;
+}
+
+/* =========================================================
+   MAIN GRID
+   ========================================================= */
+
+.footer__top .footer__container {
+  display: grid;
+
+  grid-template-columns:
+    minmax(280px, 1.7fr)
+    repeat(2, minmax(140px, 0.8fr))
+    minmax(220px, 1fr);
+
+  gap: 55px;
+}
+
+/* =========================================================
+   BRAND
+   ========================================================= */
+
+.footer__brand {
+  max-width: 370px;
+}
+
+.footer__logo-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 14px;
+
+  margin-bottom: 22px;
+
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.footer__logo-link:hover {
+  transform: translateY(-2px);
+}
+
+.footer__logo {
+  width: 62px;
+  height: 62px;
+
+  flex-shrink: 0;
+
+  object-fit: cover;
+
+  border-radius: 50%;
+
+  background: var(--color-white);
+
+  border: 2px solid rgba(255, 255, 255, 0.9);
+
+  box-shadow:
+    0 0 0 3px rgba(200, 16, 46, 0.12),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.footer__brand-name {
+  display: flex;
+  flex-direction: column;
+
+  line-height: 0.95;
+}
+
+.footer__brand-name strong {
+  color: var(--color-white);
+
+  font-family: var(--font-display);
+
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.footer__brand-name span {
+  margin-top: 5px;
+
+  color: var(--color-primary-light);
+
+  font-size: 0.68rem;
+  font-weight: 900;
+
+  letter-spacing: 0.3em;
+
+  text-transform: uppercase;
+}
+
+.footer__description {
+  max-width: 350px;
+
+  color: var(--color-text-soft);
+
+  font-size: 0.9rem;
+
+  line-height: 1.8;
+}
+
+/* =========================================================
+   SOCIALS
+   ========================================================= */
+
+.footer__socials {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 24px;
+}
+
+.footer__socials a {
+  min-height: 34px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 12px;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  border-radius: 999px;
+
+  color: rgba(255, 255, 255, 0.7);
+
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.footer__socials a:hover {
+  background: rgba(200, 16, 46, 0.1);
+
+  border-color: rgba(200, 16, 46, 0.4);
+
+  color: var(--color-white);
+
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   FOOTER COLUMNS
+   ========================================================= */
+
+.footer__column {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 11px;
+}
+
+.footer__column h3 {
+  margin-bottom: 10px;
+
+  color: var(--color-white);
+
+  font-family: var(--font-body);
+
+  font-size: 0.78rem;
+  font-weight: 900;
+
+  letter-spacing: 0.14em;
+
+  text-transform: uppercase;
+}
+
+.footer__column h3::after {
+  content: "";
+
+  display: block;
+
+  width: 26px;
+  height: 2px;
+
+  margin-top: 9px;
+
+  background: var(--color-primary);
+
+  border-radius: 999px;
+}
+
+.footer__column a {
+  color: var(--color-text-muted);
+
+  font-size: 0.86rem;
+
+  line-height: 1.5;
+
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.footer__column a:hover {
+  color: var(--color-primary-light);
+
+  transform: translateX(3px);
+}
+
+/* =========================================================
+   CONTACT
+   ========================================================= */
+
+.footer__contact p {
+  color: var(--color-text-muted);
+
+  font-size: 0.84rem;
+
+  line-height: 1.7;
+}
+
+.footer__contact a {
+  color: var(--color-text-soft);
+
+  word-break: break-word;
+}
+
+.footer__contact a:hover {
+  color: var(--color-primary-light);
+}
+
+.footer__hours {
+  margin-top: 7px;
+
+  padding-top: 14px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+
+  width: 100%;
+}
+
+/* =========================================================
+   BOTTOM
+   ========================================================= */
+
+.footer__bottom {
+  position: relative;
+  z-index: 1;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.footer__bottom-inner {
+  min-height: 72px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.footer__bottom p {
+  color: #666666;
+
+  font-size: 0.75rem;
+}
+
+.footer__bottom-links {
+  display: flex;
+  align-items: center;
+
+  gap: 20px;
+}
+
+.footer__bottom-links a {
+  color: #666666;
+
+  font-size: 0.72rem;
+
+  transition: color var(--transition-fast);
+}
+
+.footer__bottom-links a:hover {
+  color: var(--color-primary-light);
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 950px) {
+  .footer__container {
+    width: min(
+      calc(100% - (var(--page-padding-tablet) * 2)),
+      var(--container-width)
+    );
+  }
+
+  .footer__top {
+    padding: 65px 0 55px;
+  }
+
+  .footer__top .footer__container {
+    grid-template-columns:
+      minmax(250px, 1.5fr)
+      repeat(2, 1fr);
+
+    gap: 45px 35px;
+  }
+
+  .footer__contact {
+    grid-column: 1 / -1;
+
+    padding-top: 5px;
+
+    display: grid;
+
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    column-gap: 25px;
+  }
+
+  .footer__contact h3 {
+    grid-column: 1 / -1;
+  }
+
+  .footer__contact .footer__hours {
+    margin-top: 0;
+
+    padding-top: 0;
+
+    border-top: 0;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .footer__container {
+    width: min(
+      calc(100% - (var(--page-padding-mobile) * 2)),
+      var(--container-width)
+    );
+  }
+
+  .footer__top {
+    padding: 55px 0 45px;
+  }
+
+  .footer__top .footer__container {
+    grid-template-columns: 1fr;
+
+    gap: 38px;
+  }
+
+  .footer__brand {
+    max-width: 100%;
+  }
+
+  .footer__logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .footer__brand-name strong {
+    font-size: 1.35rem;
+  }
+
+  .footer__description {
+    font-size: 0.86rem;
+  }
+
+  .footer__column {
+    gap: 9px;
+  }
+
+  .footer__contact {
+    grid-column: auto;
+
+    display: flex;
+
+    padding-top: 0;
+  }
+
+  .footer__contact .footer__hours {
+    margin-top: 7px;
+
+    padding-top: 14px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .footer__bottom-inner {
+    min-height: auto;
+
+    padding: 20px 0;
+
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 12px;
+  }
+
+  .footer__bottom-links {
+    gap: 16px;
+  }
+}

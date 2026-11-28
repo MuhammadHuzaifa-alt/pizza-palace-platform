@@ -1,0 +1,1142 @@
+/* =========================================================
+   PIZZA PALACE — HOME PAGE
+   Theme: Red + White + Black
+========================================================= */
+
+.home-page {
+  min-height: 100vh;
+  background: #080808;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+.home-page__website {
+  position: relative;
+  z-index: 2;
+  background: #080808;
+}
+
+.home-page__content {
+  position: relative;
+}
+
+/* =========================================================
+   COMMON
+========================================================= */
+
+.home-page__eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+
+  color: #e31837;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.home-page__section {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 110px 40px;
+
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.home-page__section-header {
+  max-width: 720px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.home-page__section-header--row {
+  max-width: none;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+
+  text-align: left;
+}
+
+.home-page__section-title {
+  margin: 0;
+
+  color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home-page__section-description {
+  max-width: 620px;
+  margin: 18px auto 0;
+
+  color: #999999;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.home-page__hero {
+  position: relative;
+  min-height: min(860px, 92vh);
+
+  display: flex;
+  align-items: center;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.88) 0%,
+      rgba(0, 0, 0, 0.68) 42%,
+      rgba(0, 0, 0, 0.3) 100%
+    ),
+    url("../assets/images/hero-pizza.jpg") center / cover no-repeat;
+
+  overflow: hidden;
+}
+
+.home-page__hero-overlay {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.25) 0%,
+      transparent 35%,
+      rgba(0, 0, 0, 0.7) 100%
+    );
+
+  pointer-events: none;
+}
+
+.home-page__content-inner {
+  position: relative;
+  z-index: 2;
+
+  width: min(1280px, 100%);
+  margin: 0 auto;
+  padding: 150px 40px 120px;
+}
+
+.home-page__hero .home-page__eyebrow {
+  margin-bottom: 20px;
+}
+
+.home-page__title {
+  max-width: 760px;
+  margin: 0;
+
+  color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(3.5rem, 7vw, 6.8rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.home-page__title span {
+  color: #e31837;
+}
+
+.home-page__description {
+  max-width: 600px;
+  margin: 28px 0 0;
+
+  color: #dddddd;
+  font-size: 1.08rem;
+  line-height: 1.8;
+}
+
+.home-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 38px;
+}
+
+.home-page__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 52px;
+  padding: 0 28px;
+
+  border-radius: 999px;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    transform 250ms ease,
+    background 250ms ease,
+    color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.home-page__button:hover {
+  transform: translateY(-2px);
+}
+
+.home-page__button--primary {
+  color: #ffffff;
+  background: #c8102e;
+
+  box-shadow: 0 12px 35px rgba(200, 16, 46, 0.25);
+}
+
+.home-page__button--primary:hover {
+  background: #e31837;
+  box-shadow: 0 16px 42px rgba(200, 16, 46, 0.35);
+}
+
+.home-page__button--secondary {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+
+  backdrop-filter: blur(10px);
+}
+
+.home-page__button--secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.home-page__scroll-indicator {
+  position: absolute;
+  z-index: 3;
+  bottom: 35px;
+  left: 50%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  transform: translateX(-50%);
+
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.home-page__scroll-line {
+  width: 1px;
+  height: 46px;
+  background: #e31837;
+}
+
+/* =========================================================
+   OFFERS
+========================================================= */
+
+.home-page__offers {
+  padding-top: 120px;
+}
+
+.home-page__offers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-page__offer-card {
+  overflow: hidden;
+
+  background: #111111;
+  border: 0;
+  border-radius: 18px;
+  outline: 0;
+
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.home-page__offer-card:hover {
+  transform: translateY(-7px);
+
+  box-shadow:
+    0 25px 55px rgba(0, 0, 0, 0.42),
+    0 10px 35px rgba(200, 16, 46, 0.08);
+}
+
+.home-page__offer-image {
+  position: relative;
+  height: 245px;
+  overflow: hidden;
+}
+
+.home-page__offer-image::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    180deg,
+    transparent 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+
+  pointer-events: none;
+}
+
+.home-page__offer-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+  object-fit: cover;
+
+  transition: transform 500ms ease;
+}
+
+.home-page__offer-card:hover .home-page__offer-image img {
+  transform: scale(1.05);
+}
+
+.home-page__offer-badge {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: 16px;
+
+  padding: 7px 11px;
+
+  border-radius: 999px;
+
+  color: #ffffff;
+  background: #c8102e;
+
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.home-page__offer-content {
+  padding: 24px;
+  background: #111111;
+}
+
+.home-page__offer-content h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.4rem;
+}
+
+.home-page__offer-content p {
+  margin: 10px 0 18px;
+
+  color: #999999;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.home-page__offer-content a {
+  color: #e31837;
+
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-page__offer-content a:hover {
+  color: #ffffff;
+}
+
+/* =========================================================
+   CATEGORIES
+========================================================= */
+
+.home-page__categories {
+  padding-top: 100px;
+}
+
+.home-page__categories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-page__category-card {
+  position: relative;
+
+  min-height: 150px;
+  padding: 28px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      145deg,
+      #171717 0%,
+      #101010 100%
+    );
+
+  border: 0;
+  border-radius: 18px;
+  outline: 0;
+
+  text-decoration: none;
+
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+
+  transition:
+    transform 300ms ease,
+    background 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.home-page__category-card:hover {
+  transform: translateY(-5px);
+
+  background:
+    linear-gradient(
+      145deg,
+      #1d1d1d 0%,
+      #121212 100%
+    );
+
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.35),
+    0 8px 30px rgba(200, 16, 46, 0.08);
+}
+
+.home-page__category-icon {
+  display: block;
+  margin-bottom: 15px;
+
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.home-page__category-name {
+  color: #ffffff;
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.home-page__category-arrow {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+
+  color: #e31837;
+
+  font-size: 1.25rem;
+
+  transition: transform 250ms ease;
+}
+
+.home-page__category-card:hover .home-page__category-arrow {
+  transform: translateX(5px);
+}
+
+/* =========================================================
+   POPULAR
+========================================================= */
+
+.home-page__popular {
+  padding-top: 110px;
+}
+
+.home-page__view-all {
+  flex-shrink: 0;
+
+  color: #e31837;
+
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition: color 200ms ease;
+}
+
+.home-page__view-all:hover {
+  color: #ffffff;
+}
+
+.home-page__popular-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-page__food-card {
+  overflow: hidden;
+
+  background: #111111;
+
+  border: 0;
+  border-radius: 18px;
+  outline: 0;
+
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.home-page__food-card:hover {
+  transform: translateY(-6px);
+
+  box-shadow:
+    0 25px 55px rgba(0, 0, 0, 0.4),
+    0 10px 35px rgba(200, 16, 46, 0.08);
+}
+
+.home-page__food-image {
+  position: relative;
+  height: 255px;
+  overflow: hidden;
+}
+
+.home-page__food-image::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    180deg,
+    transparent 55%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
+
+  pointer-events: none;
+}
+
+.home-page__food-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+  object-fit: cover;
+
+  transition: transform 500ms ease;
+}
+
+.home-page__food-card:hover .home-page__food-image img {
+  transform: scale(1.05);
+}
+
+.home-page__popular-badge {
+  position: absolute;
+  z-index: 2;
+  top: 15px;
+  left: 15px;
+
+  padding: 7px 11px;
+
+  border-radius: 999px;
+
+  color: #ffffff;
+  background: #c8102e;
+
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.home-page__food-content {
+  padding: 24px;
+  background: #111111;
+}
+
+.home-page__food-category {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #e31837;
+
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.home-page__food-content h3 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.home-page__food-content p {
+  min-height: 50px;
+  margin: 11px 0 20px;
+
+  color: #999999;
+
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.home-page__food-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  border: 0;
+}
+
+.home-page__food-bottom strong {
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.home-page__food-bottom a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+  padding: 0 17px;
+
+  border-radius: 999px;
+
+  color: #ffffff;
+  background: #c8102e;
+
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    background 200ms ease,
+    transform 200ms ease;
+}
+
+.home-page__food-bottom a:hover {
+  background: #e31837;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   ABOUT
+========================================================= */
+
+.home-page__about {
+  width: min(1280px, calc(100% - 80px));
+  margin: 30px auto 0;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 70px;
+  align-items: center;
+
+  background: #101010;
+
+  border: 0;
+  border-radius: 24px;
+
+  overflow: hidden;
+
+  box-shadow: 0 25px 65px rgba(0, 0, 0, 0.3);
+}
+
+.home-page__about-image {
+  height: 560px;
+  overflow: hidden;
+}
+
+.home-page__about-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+  object-fit: cover;
+
+  transition: transform 700ms ease;
+}
+
+.home-page__about:hover .home-page__about-image img {
+  transform: scale(1.03);
+}
+
+.home-page__about-content {
+  padding: 60px 60px 60px 0;
+}
+
+.home-page__about-content .home-page__section-title {
+  margin-bottom: 24px;
+}
+
+.home-page__about-content p {
+  max-width: 540px;
+  margin: 0 0 18px;
+
+  color: #999999;
+  font-size: 0.95rem;
+  line-height: 1.85;
+}
+
+.home-page__about-content .home-page__button {
+  margin-top: 15px;
+}
+
+/* =========================================================
+   REVIEWS
+========================================================= */
+
+.home-page__reviews {
+  padding-top: 120px;
+}
+
+.home-page__reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-page__review-card {
+  padding: 30px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #161616 0%,
+      #101010 100%
+    );
+
+  border: 0;
+  border-radius: 18px;
+  outline: 0;
+
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.home-page__review-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.38),
+    0 8px 30px rgba(200, 16, 46, 0.07);
+}
+
+.home-page__stars {
+  margin-bottom: 20px;
+
+  color: #e31837;
+
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+}
+
+.home-page__review-text {
+  min-height: 105px;
+  margin: 0;
+
+  color: #cccccc;
+
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+.home-page__review-author {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  margin-top: 25px;
+  padding-top: 20px;
+
+  border: 0;
+}
+
+.home-page__review-avatar {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  color: #ffffff;
+  background: #c8102e;
+
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.home-page__review-author strong {
+  display: block;
+
+  color: #ffffff;
+
+  font-size: 0.85rem;
+}
+
+.home-page__review-author span {
+  display: block;
+  margin-top: 3px;
+
+  color: #777777;
+
+  font-size: 0.7rem;
+}
+
+/* =========================================================
+   FINAL CTA
+========================================================= */
+
+.home-page__cta {
+  width: min(1200px, calc(100% - 80px));
+  margin: 30px auto 110px;
+
+  position: relative;
+  overflow: hidden;
+
+  padding: 100px 40px;
+
+  display: flex;
+  justify-content: center;
+  text-align: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(200, 16, 46, 0.94),
+      rgba(139, 10, 26, 0.94)
+    );
+
+  border: 0;
+  border-radius: 26px;
+
+  box-shadow: 0 25px 65px rgba(0, 0, 0, 0.35);
+}
+
+.home-page__cta::before {
+  content: "";
+
+  position: absolute;
+  width: 420px;
+  height: 420px;
+
+  top: -220px;
+  right: -100px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.home-page__cta::after {
+  content: "";
+
+  position: absolute;
+  width: 300px;
+  height: 300px;
+
+  bottom: -180px;
+  left: -80px;
+
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.home-page__cta-content {
+  position: relative;
+  z-index: 2;
+
+  max-width: 720px;
+}
+
+.home-page__cta .home-page__eyebrow {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.home-page__cta h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  line-height: 1.08;
+}
+
+.home-page__cta p {
+  max-width: 520px;
+  margin: 20px auto 30px;
+
+  color: rgba(255, 255, 255, 0.78);
+
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.home-page__cta .home-page__button--primary {
+  color: #c8102e;
+  background: #ffffff;
+
+  box-shadow: none;
+}
+
+.home-page__cta .home-page__button--primary:hover {
+  color: #ffffff;
+  background: #111111;
+}
+
+/* =========================================================
+   FOCUS
+========================================================= */
+
+.home-page a:focus-visible,
+.home-page button:focus-visible {
+  outline: 2px solid #e31837;
+  outline-offset: 4px;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+  .home-page__section {
+    padding: 90px 28px;
+  }
+
+  .home-page__content-inner {
+    padding: 130px 28px 110px;
+  }
+
+  .home-page__offers-grid,
+  .home-page__popular-grid,
+  .home-page__reviews-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-page__categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-page__about {
+    width: calc(100% - 56px);
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .home-page__about-image {
+    height: 430px;
+  }
+
+  .home-page__about-content {
+    padding: 50px 45px;
+  }
+
+  .home-page__cta {
+    width: calc(100% - 56px);
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 680px) {
+  .home-page__hero {
+    min-height: 760px;
+
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.84),
+        rgba(0, 0, 0, 0.45)
+      ),
+      url("../assets/images/hero-pizza.jpg") center / cover no-repeat;
+  }
+
+  .home-page__content-inner {
+    padding: 120px 18px 100px;
+  }
+
+  .home-page__title {
+    font-size: clamp(3rem, 14vw, 4.4rem);
+  }
+
+  .home-page__description {
+    font-size: 0.94rem;
+  }
+
+  .home-page__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-page__button {
+    width: 100%;
+  }
+
+  .home-page__scroll-indicator {
+    display: none;
+  }
+
+  .home-page__section {
+    padding: 75px 18px;
+  }
+
+  .home-page__section-header {
+    margin-bottom: 38px;
+  }
+
+  .home-page__section-header--row {
+    display: block;
+    text-align: center;
+  }
+
+  .home-page__section-title {
+    font-size: 2.3rem;
+  }
+
+  .home-page__section-description {
+    font-size: 0.9rem;
+  }
+
+  .home-page__view-all {
+    display: inline-block;
+    margin-top: 20px;
+  }
+
+  .home-page__offers-grid,
+  .home-page__categories-grid,
+  .home-page__popular-grid,
+  .home-page__reviews-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-page__offer-image {
+    height: 220px;
+  }
+
+  .home-page__food-image {
+    height: 230px;
+  }
+
+  .home-page__category-card {
+    min-height: 125px;
+  }
+
+  .home-page__about {
+    width: calc(100% - 36px);
+    margin-top: 10px;
+
+    border-radius: 20px;
+  }
+
+  .home-page__about-image {
+    height: 300px;
+  }
+
+  .home-page__about-content {
+    padding: 40px 24px;
+  }
+
+  .home-page__review-card {
+    padding: 25px;
+  }
+
+  .home-page__review-text {
+    min-height: auto;
+  }
+
+  .home-page__cta {
+    width: calc(100% - 36px);
+
+    margin-bottom: 70px;
+    padding: 75px 22px;
+
+    border-radius: 20px;
+  }
+
+  .home-page__cta h2 {
+    font-size: 2.5rem;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+  .home-page__title {
+    font-size: 2.8rem;
+  }
+
+  .home-page__section-title {
+    font-size: 2rem;
+  }
+
+  .home-page__offer-content,
+  .home-page__food-content {
+    padding: 20px;
+  }
+
+  .home-page__food-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .home-page__food-bottom a {
+    width: 100%;
+  }
+
+  .home-page__about-content {
+    padding: 34px 20px;
+  }
+
+  .home-page__cta h2 {
+    font-size: 2.15rem;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page *,
+  .home-page *::before,
+  .home-page *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

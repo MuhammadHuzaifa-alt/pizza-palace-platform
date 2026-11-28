@@ -1,0 +1,454 @@
+.contact-messages-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.contact-messages-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.contact-messages-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contact-messages-header h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.contact-messages-header p {
+  max-width: 650px;
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.contact-messages-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 130px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.contact-messages-summary-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(200, 16, 46, 0.08);
+  color: var(--color-primary);
+}
+
+.contact-messages-summary strong,
+.contact-messages-summary span {
+  display: block;
+}
+
+.contact-messages-summary strong {
+  font-size: 20px;
+}
+
+.contact-messages-summary span {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.contact-messages-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.contact-messages-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 480px;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.contact-messages-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.contact-messages-filters {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+}
+
+.contact-messages-filters button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 13px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.contact-messages-filters button.is-active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.contact-messages-error {
+  padding: 12px 14px;
+  border: 1px solid rgba(200, 16, 46, 0.2);
+  border-radius: 10px;
+  background: rgba(200, 16, 46, 0.06);
+  color: var(--color-primary);
+  font-size: 14px;
+}
+
+.contact-messages-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.contact-messages-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-message-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.contact-message-row:last-child {
+  border-bottom: 0;
+}
+
+.contact-message-row:hover {
+  background: rgba(200, 16, 46, 0.025);
+}
+
+.contact-message-row--unread {
+  background: rgba(200, 16, 46, 0.025);
+}
+
+.contact-message-avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(200, 16, 46, 0.09);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.contact-message-main {
+  min-width: 0;
+}
+
+.contact-message-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-message-top strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-message-top time {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.contact-message-subject {
+  margin-top: 4px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contact-message-main p {
+  overflow: hidden;
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-message-status {
+  flex-shrink: 0;
+}
+
+.contact-message-read,
+.contact-message-unread {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-message-read {
+  color: var(--color-muted);
+}
+
+.contact-message-unread {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(200, 16, 46, 0.09);
+  color: var(--color-primary);
+}
+
+.contact-messages-state,
+.contact-messages-empty {
+  display: flex;
+  min-height: 260px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 40px;
+  text-align: center;
+}
+
+.contact-messages-empty-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: rgba(200, 16, 46, 0.08);
+  color: var(--color-primary);
+}
+
+.contact-messages-empty h3 {
+  margin: 0;
+}
+
+.contact-messages-empty p {
+  max-width: 420px;
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.contact-message-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.contact-message-modal {
+  width: min(680px, 100%);
+  max-height: min(720px, 90vh);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+}
+
+.contact-message-modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contact-message-modal-header span,
+.contact-message-content > span,
+.contact-message-details span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.contact-message-modal-header h2 {
+  margin: 5px 0 0;
+  font-size: 21px;
+}
+
+.contact-message-modal-header button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.contact-message-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contact-message-details span,
+.contact-message-details strong {
+  display: block;
+}
+
+.contact-message-details strong {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.contact-message-content {
+  padding: 22px 24px;
+}
+
+.contact-message-content p {
+  margin: 9px 0 0;
+  white-space: pre-wrap;
+  color: var(--color-text);
+  line-height: 1.7;
+}
+
+.contact-message-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.contact-message-secondary-button,
+.contact-message-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.contact-message-secondary-button {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.contact-message-delete-button {
+  border: 1px solid rgba(200, 16, 46, 0.18);
+  background: rgba(200, 16, 46, 0.07);
+  color: var(--color-primary);
+}
+
+.contact-message-secondary-button:disabled,
+.contact-message-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 768px) {
+  .contact-messages-header,
+  .contact-messages-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .contact-messages-summary,
+  .contact-messages-search {
+    max-width: none;
+  }
+
+  .contact-messages-filters {
+    overflow-x: auto;
+  }
+
+  .contact-message-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .contact-message-status {
+    grid-column: 2;
+  }
+
+  .contact-message-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .contact-message-details {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-message-modal-backdrop {
+    padding: 12px;
+  }
+
+  .contact-message-modal-actions {
+    flex-direction: column;
+  }
+
+  .contact-message-secondary-button,
+  .contact-message-delete-button {
+    width: 100%;
+  }
+}

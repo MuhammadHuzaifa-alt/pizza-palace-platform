@@ -1,0 +1,640 @@
+/* ========================================
+   EXPERIENCE ROOT
+======================================== */
+
+.experience-shell {
+  position: fixed;
+  inset: 0;
+
+  z-index: var(--z-experience);
+
+  width: 100%;
+  height: 100svh;
+
+  overflow: hidden;
+
+  background: #050505;
+  color: var(--color-white);
+}
+
+
+/* ========================================
+   LOCK UNDERLYING PAGE SCROLL
+======================================== */
+
+html:has(.experience-shell),
+body:has(.experience-shell) {
+  overflow: hidden;
+}
+
+
+/* ========================================
+   EXPERIENCE SCENE CONTAINER
+======================================== */
+
+.experience-shell__scene {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+
+/* ========================================
+   ORDERING SCENE SCROLL MODE
+======================================== */
+
+/*
+ * Cinematic scenes stay locked.
+ *
+ * OrderingScene becomes the only
+ * scrollable area.
+ */
+
+.experience-shell:has(.ordering-scene) {
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  height: 100svh;
+
+  -webkit-overflow-scrolling: touch;
+
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: contain;
+
+  scrollbar-gutter: stable;
+}
+
+
+.experience-shell:has(.ordering-scene)
+.experience-shell__scene {
+  position: relative;
+  inset: auto;
+
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+
+  overflow: visible;
+}
+
+
+
+/* ========================================
+   SCENE TRANSITION
+======================================== */
+
+.experience-shell__transition {
+  position: fixed;
+  inset: 0;
+
+  z-index: 100;
+
+  width: 100%;
+  height: 100%;
+
+  background:
+    linear-gradient(
+      180deg,
+      #080808 0%,
+      #16070b 100%
+    );
+
+  opacity: 0;
+
+  transform: scaleY(0);
+
+  transform-origin: center bottom;
+
+  pointer-events: none;
+}
+
+
+/* ========================================
+   TRANSITIONING STATE
+======================================== */
+
+.experience-shell--transitioning
+.experience-shell__scene {
+  pointer-events: none;
+}
+
+
+/* ========================================
+   EXPERIENCE OVERLAY
+======================================== */
+
+.experience-overlay {
+  position: absolute;
+  inset: 0;
+
+  z-index: 20;
+
+  pointer-events: none;
+}
+
+
+.experience-overlay__content {
+  position: absolute;
+
+  left:
+    max(
+      var(--page-padding-mobile),
+      calc(
+        (100vw - var(--container-width)) / 2
+      )
+    );
+
+  bottom: 12%;
+
+  max-width: 650px;
+}
+
+
+.experience-overlay__eyebrow {
+  margin: 0 0 12px;
+
+  color:
+    var(--color-primary-light);
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.3em;
+
+  text-transform: uppercase;
+}
+
+
+.experience-overlay__title {
+  margin: 0;
+
+  color:
+    var(--color-white);
+
+  font-family:
+    var(--font-display);
+
+  font-size:
+    clamp(
+      3rem,
+      7vw,
+      6rem
+    );
+
+  line-height: 0.92;
+
+  letter-spacing:
+    -0.05em;
+}
+
+
+.experience-overlay__description {
+  max-width: 520px;
+
+  margin: 20px 0 0;
+
+  color:
+    rgba(255, 255, 255, 0.72);
+
+  font-size: 14px;
+
+  line-height: 1.7;
+}
+
+
+/* ========================================
+   CINEMATIC VIGNETTE
+======================================== */
+
+.experience-vignette {
+  position: absolute;
+  inset: 0;
+
+  z-index: 10;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 35%,
+      rgba(0, 0, 0, 0.28) 75%,
+      rgba(0, 0, 0, 0.62) 100%
+    );
+}
+
+
+/* ========================================
+   EXPERIENCE CONTROLS
+======================================== */
+
+.experience-controls {
+  position: absolute;
+
+  right: 28px;
+  bottom: 28px;
+
+  z-index: 50;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+
+.experience-control {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 38px;
+
+  padding: 0 13px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.12);
+
+  border-radius:
+    var(--radius-pill);
+
+  background:
+    rgba(8, 8, 8, 0.5);
+
+  color:
+    rgba(255, 255, 255, 0.72);
+
+  font-family:
+    var(--font-body);
+
+  font-size: 10px;
+
+  font-weight: 500;
+
+  cursor: pointer;
+
+  backdrop-filter:
+    blur(14px);
+
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+
+.experience-control:hover {
+  color:
+    var(--color-white);
+
+  background:
+    rgba(255, 255, 255, 0.09);
+
+  border-color:
+    rgba(255, 255, 255, 0.2);
+
+  transform:
+    translateY(-1px);
+}
+
+
+.experience-control:active {
+  transform:
+    translateY(0);
+}
+
+
+.experience-control:focus-visible {
+  outline:
+    2px solid
+    var(--color-primary-light);
+
+  outline-offset: 3px;
+}
+
+
+/* ========================================
+   LOADER
+======================================== */
+
+.experience-loader {
+  position: fixed;
+  inset: 0;
+
+  z-index: 200;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  background:
+    #070707;
+
+  color:
+    var(--color-white);
+}
+
+
+.experience-loader__inner {
+  width:
+    min(
+      calc(100% - 40px),
+      520px
+    );
+
+  text-align: center;
+}
+
+
+.experience-loader__logo {
+  margin-bottom: 28px;
+}
+
+
+.experience-loader__logo img {
+  width: 90px;
+  height: 90px;
+
+  object-fit: cover;
+
+  border-radius: 22px;
+
+  box-shadow:
+    var(--shadow-red);
+}
+
+
+.experience-loader__eyebrow {
+  margin: 0 0 12px;
+
+  color:
+    var(--color-primary-light);
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.35em;
+
+  text-transform: uppercase;
+}
+
+
+.experience-loader__title {
+  margin: 0;
+
+  font-family:
+    var(--font-display);
+
+  font-size:
+    clamp(
+      2.5rem,
+      6vw,
+      5rem
+    );
+
+  line-height: 0.95;
+
+  letter-spacing:
+    -0.04em;
+}
+
+
+.experience-loader__line {
+  position: relative;
+
+  width: 100%;
+  height: 1px;
+
+  margin-top: 32px;
+
+  overflow: hidden;
+
+  background:
+    rgba(255, 255, 255, 0.1);
+}
+
+
+.experience-loader__progress {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 0;
+  height: 100%;
+
+  background:
+    var(--color-primary);
+}
+
+
+.experience-loader__dots {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-top: 18px;
+}
+
+
+.experience-loader__dot {
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background:
+    var(--color-primary);
+
+  opacity: 0.35;
+}
+
+
+/* ========================================
+   GENERIC EXPERIENCE VIDEO
+======================================== */
+
+.experience-video {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  background:
+    #050505;
+}
+
+
+/* ========================================
+   GENERIC EXPERIENCE MEDIA
+======================================== */
+
+.experience-media {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 640px) {
+
+  .experience-shell {
+    height: 100svh;
+  }
+
+
+  .experience-shell:has(.ordering-scene) {
+    height: 100dvh;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-gutter: stable;
+  }
+
+
+  .experience-shell:has(.ordering-scene)
+  .experience-shell__scene {
+    position: relative;
+
+    inset: auto;
+
+    width: 100%;
+
+    height: auto;
+
+    min-height: 100%;
+
+    overflow: visible;
+  }
+
+
+  .experience-controls {
+    right: 14px;
+    bottom: 14px;
+
+    gap: 6px;
+  }
+
+
+  .experience-control {
+    min-height: 35px;
+
+    padding:
+      0 11px;
+  }
+
+
+  .experience-control span {
+    display: none;
+  }
+
+
+  .experience-overlay__content {
+    left: 18px;
+    right: 18px;
+
+    bottom: 14%;
+  }
+
+
+  .experience-overlay__eyebrow {
+    font-size: 9px;
+  }
+
+
+  .experience-overlay__title {
+    font-size:
+      clamp(
+        2.7rem,
+        14vw,
+        4.5rem
+      );
+  }
+
+
+  .experience-overlay__description {
+    font-size: 13px;
+  }
+
+
+  .experience-loader__inner {
+    width:
+      calc(100% - 36px);
+  }
+
+
+  .experience-loader__logo img {
+    width: 72px;
+    height: 72px;
+
+    border-radius: 18px;
+  }
+}
+
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (
+  min-width: 641px
+) and (
+  max-width: 1024px
+) {
+
+  .experience-controls {
+    right: 20px;
+    bottom: 20px;
+  }
+
+
+  .experience-overlay__content {
+    left: 28px;
+    right: 28px;
+  }
+}
+
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .experience-control {
+    transition: none;
+  }
+
+
+  .experience-control:hover {
+    transform: none;
+  }
+}

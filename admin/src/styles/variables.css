@@ -1,0 +1,122 @@
+:root {
+  /* ========================================
+     BRAND
+  ======================================== */
+
+  --color-bg: #080808;
+  --color-bg-soft: #101010;
+  --color-bg-card: #171717;
+  --color-bg-elevated: #202020;
+
+  --color-primary: #c8102e;
+  --color-primary-light: #e31837;
+  --color-primary-dark: #8b0a1a;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-text: #ffffff;
+  --color-text-soft: #c5c5c5;
+  --color-text-muted: #858585;
+
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-light: rgba(255, 255, 255, 0.055);
+
+  --color-surface: rgba(255, 255, 255, 0.045);
+  --color-surface-hover: rgba(255, 255, 255, 0.075);
+
+  /* ========================================
+     STATUS
+  ======================================== */
+
+  --color-success: #35c759;
+  --color-warning: #ffb020;
+  --color-danger: #ff4d5f;
+  --color-info: #4da3ff;
+
+  /* ========================================
+     TYPOGRAPHY
+  ======================================== */
+
+  --font-display: "Playfair Display", Georgia, serif;
+
+  --font-body:
+    Inter,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+
+  /* ========================================
+     LAYOUT
+  ======================================== */
+
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 78px;
+  --navbar-height: 76px;
+
+  --container-width: 1440px;
+
+  /* ========================================
+     SPACING
+  ======================================== */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
+  --space-11: 56px;
+  --space-12: 64px;
+
+  /* ========================================
+     RADIUS
+  ======================================== */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* ========================================
+     SHADOWS
+  ======================================== */
+
+  --shadow-sm:
+    0 8px 25px rgba(0, 0, 0, 0.22);
+
+  --shadow-md:
+    0 16px 45px rgba(0, 0, 0, 0.32);
+
+  --shadow-lg:
+    0 25px 70px rgba(0, 0, 0, 0.48);
+
+  --shadow-red:
+    0 12px 35px rgba(200, 16, 46, 0.22);
+
+  /* ========================================
+     TRANSITIONS
+  ======================================== */
+
+  --transition-fast: 180ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms ease;
+
+  /* ========================================
+     Z INDEX
+  ======================================== */
+
+  --z-base: 1;
+  --z-sidebar: 100;
+  --z-navbar: 200;
+  --z-overlay: 500;
+  --z-modal: 1000;
+  --z-toast: 2000;
+}
