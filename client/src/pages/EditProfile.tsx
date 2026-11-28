@@ -1,95 +1,145 @@
 import {
-  useEffect,
   useState,
 } from "react";
-import type { FormEvent } from "react";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  MapPin,
-  Phone,
-  Save,
-  User as UserIcon,
-  Mail,
-} from "lucide-react";
+
+import type {
+  FormEvent,
+} from "react";
+
 import {
   Link,
   useNavigate,
 } from "react-router-dom";
 
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Mail,
+  MapPin,
+  Phone,
+  Save,
+  User,
+} from "lucide-react";
+
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
-
 import {
   useAuth,
 } from "../context/AuthContext";
 
 import "../styles/edit-profile.css";
 
-function EditProfile() {
-  const navigate = useNavigate();
+export default function EditProfile() {
+  const navigate =
+    useNavigate();
 
   const {
     user,
     updateProfile,
   } = useAuth();
 
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [area, setArea] = useState("");
-  const [city, setCity] = useState("");
+  const [
+    name,
+    setName,
+  ] = useState(
+    user?.name || ""
+  );
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] =
-    useState("");
+  const [
+    phone,
+    setPhone,
+  ] = useState(
+    user?.phone || ""
+  );
 
-  const [isSubmitting, setIsSubmitting] =
-    useState(false);
+  const [
+    address,
+    setAddress,
+  ] = useState(
+    user?.address || ""
+  );
 
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
+  const [
+    area,
+    setArea,
+  ] = useState(
+    user?.area || ""
+  );
 
-    setName(user.name);
-    setPhone(user.phone);
-    setAddress(user.address);
-    setArea(user.area);
-    setCity(user.city);
-  }, [user]);
+  const [
+    city,
+    setCity,
+  ] = useState(
+    user?.city || ""
+  );
 
-  const handleSubmit = async (
+  const [
+    isSubmitting,
+    setIsSubmitting,
+  ] = useState(false);
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+  const [
+    success,
+    setSuccess,
+  ] = useState(false);
+
+  if (!user) {
+    navigate("/login", {
+      replace: true,
+    });
+
+    return null;
+  }
+
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>
-  ) => {
+  ) {
     event.preventDefault();
 
     setError("");
-    setSuccess("");
+    setSuccess(false);
 
-    const trimmedName = name.trim();
-    const trimmedPhone = phone.trim();
-    const trimmedAddress = address.trim();
-    const trimmedArea = area.trim();
-    const trimmedCity = city.trim();
+    const trimmedName =
+      name.trim();
 
-    if (
-      !trimmedName ||
-      !trimmedPhone ||
-      !trimmedAddress ||
-      !trimmedArea ||
-      !trimmedCity
-    ) {
+    const trimmedPhone =
+      phone.trim();
+
+    const trimmedAddress =
+      address.trim();
+
+    const trimmedArea =
+      area.trim();
+
+    const trimmedCity =
+      city.trim();
+
+    if (!trimmedName) {
       setError(
-        "Please complete all profile fields."
+        "Please enter your name."
       );
+
       return;
     }
 
     if (trimmedName.length < 2) {
       setError(
-        "Please enter a valid name."
+        "Name must contain at least 2 characters."
       );
+
+      return;
+    }
+
+    if (!trimmedPhone) {
+      setError(
+        "Please enter your phone number."
+      );
+
       return;
     }
 
@@ -97,49 +147,60 @@ function EditProfile() {
       setError(
         "Please enter a valid phone number."
       );
+
+      return;
+    }
+
+    if (!trimmedAddress) {
+      setError(
+        "Please enter your address."
+      );
+
+      return;
+    }
+
+    if (!trimmedArea) {
+      setError(
+        "Please enter your area."
+      );
+
+      return;
+    }
+
+    if (!trimmedCity) {
+      setError(
+        "Please enter your city."
+      );
+
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const result =
-        await updateProfile({
-          name: trimmedName,
-          phone: trimmedPhone,
-          address: trimmedAddress,
-          area: trimmedArea,
-          city: trimmedCity,
-        });
+      await updateProfile({
+        name: trimmedName,
+        phone: trimmedPhone,
+        address:
+          trimmedAddress,
+        area: trimmedArea,
+        city: trimmedCity,
+      });
 
-      if (!result.success) {
-        setError(
-          result.message ||
-            "Unable to update your profile."
-        );
-        setIsSubmitting(false);
-        return;
-      }
-
-      setSuccess(
-        "Your profile has been updated successfully."
-      );
+      setSuccess(true);
 
       window.setTimeout(() => {
-        navigate("/profile", {
-          replace: true,
-        });
+        navigate("/profile");
       }, 900);
-    } catch {
+    } catch (err) {
       setError(
-        "Something went wrong. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Unable to update your profile. Please try again."
       );
+    } finally {
       setIsSubmitting(false);
     }
-  };
-
-  if (!user) {
-    return null;
   }
 
   return (
@@ -147,302 +208,316 @@ function EditProfile() {
       <Navbar />
 
       <main className="edit-profile-main">
-        <section className="edit-profile-hero">
-          <div className="edit-profile-hero__glow edit-profile-hero__glow--one" />
-          <div className="edit-profile-hero__glow edit-profile-hero__glow--two" />
-
-          <div className="edit-profile-container">
+        <div className="edit-profile-container">
+          <div className="edit-profile-header">
             <Link
               to="/profile"
               className="edit-profile-back"
             >
-              <ArrowLeft size={17} />
-              Back to Profile
+              <ArrowLeft
+                size={18}
+              />
+
+              <span>
+                Back to Profile
+              </span>
             </Link>
 
-            <div className="edit-profile-heading">
-              <span>
-                ACCOUNT SETTINGS
-              </span>
+            <span className="edit-profile-eyebrow">
+              ACCOUNT SETTINGS
+            </span>
 
-              <h1>Edit Profile</h1>
+            <h1>
+              Edit Profile
+            </h1>
 
-              <p>
-                Keep your personal and delivery
-                information up to date.
-              </p>
-            </div>
+            <p>
+              Keep your personal
+              and delivery
+              information up to
+              date.
+            </p>
           </div>
-        </section>
 
-        <section className="edit-profile-content">
-          <div className="edit-profile-container">
-            <div className="edit-profile-layout">
-              <div className="edit-profile-card">
-                <div className="edit-profile-card__header">
-                  <div>
-                    <span>
-                      PERSONAL DETAILS
-                    </span>
-
-                    <h2>
-                      Your Information
-                    </h2>
-                  </div>
-
-                  <div className="edit-profile-card__icon">
-                    <UserIcon size={20} />
-                  </div>
-                </div>
-
-                <form
-                  className="edit-profile-form"
-                  onSubmit={handleSubmit}
-                >
-                  {error && (
-                    <div className="edit-profile-alert edit-profile-alert--error">
-                      {error}
-                    </div>
-                  )}
-
-                  {success && (
-                    <div className="edit-profile-alert edit-profile-alert--success">
-                      <CheckCircle2
-                        size={17}
-                      />
-                      {success}
-                    </div>
-                  )}
-
-                  <div className="edit-profile-field">
-                    <label htmlFor="name">
-                      Full Name
-                    </label>
-
-                    <div className="edit-profile-input">
-                      <UserIcon size={17} />
-
-                      <input
-                        id="name"
-                        type="text"
-                        value={name}
-                        onChange={(event) =>
-                          setName(
-                            event.target.value
-                          )
-                        }
-                        placeholder="Enter your full name"
-                        autoComplete="name"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="edit-profile-field">
-                    <label htmlFor="email">
-                      Email Address
-                    </label>
-
-                    <div className="edit-profile-input edit-profile-input--disabled">
-                      <Mail size={17} />
-
-                      <input
-                        id="email"
-                        type="email"
-                        value={user.email}
-                        disabled
-                        readOnly
-                      />
-                    </div>
-
-                    <small>
-                      Email address cannot be changed
-                      from your profile.
-                    </small>
-                  </div>
-
-                  <div className="edit-profile-form__row">
-                    <div className="edit-profile-field">
-                      <label htmlFor="phone">
-                        Phone Number
-                      </label>
-
-                      <div className="edit-profile-input">
-                        <Phone size={17} />
-
-                        <input
-                          id="phone"
-                          type="tel"
-                          value={phone}
-                          onChange={(event) =>
-                            setPhone(
-                              event.target.value
-                            )
-                          }
-                          placeholder="03XX XXXXXXX"
-                          autoComplete="tel"
-                          disabled={
-                            isSubmitting
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <div className="edit-profile-field">
-                      <label htmlFor="city">
-                        City
-                      </label>
-
-                      <div className="edit-profile-input">
-                        <MapPin size={17} />
-
-                        <input
-                          id="city"
-                          type="text"
-                          value={city}
-                          onChange={(event) =>
-                            setCity(
-                              event.target.value
-                            )
-                          }
-                          placeholder="Your city"
-                          autoComplete="address-level2"
-                          disabled={
-                            isSubmitting
-                          }
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="edit-profile-field">
-                    <label htmlFor="area">
-                      Area / Sector
-                    </label>
-
-                    <div className="edit-profile-input">
-                      <MapPin size={17} />
-
-                      <input
-                        id="area"
-                        type="text"
-                        value={area}
-                        onChange={(event) =>
-                          setArea(
-                            event.target.value
-                          )
-                        }
-                        placeholder="Your area or sector"
-                        autoComplete="address-line2"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="edit-profile-field">
-                    <label htmlFor="address">
-                      Complete Address
-                    </label>
-
-                    <div className="edit-profile-input edit-profile-input--textarea">
-                      <MapPin size={17} />
-
-                      <textarea
-                        id="address"
-                        value={address}
-                        onChange={(event) =>
-                          setAddress(
-                            event.target.value
-                          )
-                        }
-                        placeholder="House number, street, building..."
-                        rows={4}
-                        autoComplete="street-address"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="edit-profile-form__actions">
-                    <Link
-                      to="/profile"
-                      className="edit-profile-cancel"
-                    >
-                      Cancel
-                    </Link>
-
-                    <button
-                      type="submit"
-                      className="edit-profile-save"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <span className="edit-profile-spinner" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save size={17} />
-                          Save Changes
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
+          <div className="edit-profile-layout">
+            <aside className="edit-profile-sidebar">
+              <div className="edit-profile-avatar">
+                <User
+                  size={38}
+                />
               </div>
 
-              <aside className="edit-profile-sidebar">
-                <div className="edit-profile-side-card">
-                  <div className="edit-profile-side-icon">
-                    <MapPin size={21} />
-                  </div>
+              <h2>
+                {user.name}
+              </h2>
+
+              <p>
+                {user.email}
+              </p>
+
+              <div className="edit-profile-sidebar-divider" />
+
+              <div className="edit-profile-sidebar-info">
+                <div>
+                  <MapPin
+                    size={17}
+                  />
 
                   <span>
-                    DELIVERY ADDRESS
+                    {user.city ||
+                      "City not set"}
                   </span>
-
-                  <h3>
-                    Where should we deliver?
-                  </h3>
-
-                  <p>
-                    Make sure your address is
-                    accurate so our delivery team
-                    can find you easily.
-                  </p>
                 </div>
 
-                <div className="edit-profile-side-card edit-profile-side-card--account">
-                  <div className="edit-profile-mini-avatar">
-                    {user.name
-                      .split(" ")
-                      .map(
-                        (part) =>
-                          part.charAt(0)
+                <div>
+                  <Phone
+                    size={17}
+                  />
+
+                  <span>
+                    {user.phone ||
+                      "Phone not set"}
+                  </span>
+                </div>
+              </div>
+            </aside>
+
+            <form
+              className="edit-profile-form"
+              onSubmit={
+                handleSubmit
+              }
+            >
+              <div className="edit-profile-form-heading">
+                <h2>
+                  Personal Information
+                </h2>
+
+                <p>
+                  Update your account
+                  details below.
+                </p>
+              </div>
+
+              <div className="edit-profile-fields">
+                <div className="edit-profile-field">
+                  <label htmlFor="name">
+                    Full Name
+                  </label>
+
+                  <div className="edit-profile-input-wrapper">
+                    <User
+                      size={18}
+                    />
+
+                    <input
+                      id="name"
+                      type="text"
+                      value={name}
+                      onChange={(
+                        event
+                      ) =>
+                        setName(
+                          event.target
+                            .value
+                        )
+                      }
+                      placeholder="Your full name"
+                      autoComplete="name"
+                    />
+                  </div>
+                </div>
+
+                <div className="edit-profile-field">
+                  <label htmlFor="email">
+                    Email Address
+                  </label>
+
+                  <div className="edit-profile-input-wrapper">
+                    <Mail
+                      size={18}
+                    />
+
+                    <input
+                      id="email"
+                      type="email"
+                      value={
+                        user.email
+                      }
+                      disabled
+                      readOnly
+                    />
+                  </div>
+
+                  <small>
+                    Email address cannot
+                    be changed here.
+                  </small>
+                </div>
+
+                <div className="edit-profile-field">
+                  <label htmlFor="phone">
+                    Phone Number
+                  </label>
+
+                  <div className="edit-profile-input-wrapper">
+                    <Phone
+                      size={18}
+                    />
+
+                    <input
+                      id="phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(
+                        event
+                      ) =>
+                        setPhone(
+                          event.target
+                            .value
+                        )
+                      }
+                      placeholder="03XX-XXXXXXX"
+                      autoComplete="tel"
+                    />
+                  </div>
+                </div>
+
+                <div className="edit-profile-field">
+                  <label htmlFor="city">
+                    City
+                  </label>
+
+                  <div className="edit-profile-input-wrapper">
+                    <MapPin
+                      size={18}
+                    />
+
+                    <input
+                      id="city"
+                      type="text"
+                      value={city}
+                      onChange={(
+                        event
+                      ) =>
+                        setCity(
+                          event.target
+                            .value
+                        )
+                      }
+                      placeholder="Your city"
+                      autoComplete="address-level2"
+                    />
+                  </div>
+                </div>
+
+                <div className="edit-profile-field edit-profile-field-full">
+                  <label htmlFor="area">
+                    Area
+                  </label>
+
+                  <div className="edit-profile-input-wrapper">
+                    <MapPin
+                      size={18}
+                    />
+
+                    <input
+                      id="area"
+                      type="text"
+                      value={area}
+                      onChange={(
+                        event
+                      ) =>
+                        setArea(
+                          event.target
+                            .value
+                        )
+                      }
+                      placeholder="Your area"
+                    />
+                  </div>
+                </div>
+
+                <div className="edit-profile-field edit-profile-field-full">
+                  <label htmlFor="address">
+                    Delivery Address
+                  </label>
+
+                  <textarea
+                    id="address"
+                    value={address}
+                    onChange={(
+                      event
+                    ) =>
+                      setAddress(
+                        event.target
+                          .value
                       )
-                      .slice(0, 2)
-                      .join("")
-                      .toUpperCase()}
-                  </div>
+                    }
+                    placeholder="House number, street, building..."
+                    rows={4}
+                    autoComplete="street-address"
+                  />
+                </div>
+              </div>
 
-                  <strong>
-                    {user.name}
-                  </strong>
+              {error && (
+                <div
+                  className="edit-profile-error"
+                  role="alert"
+                >
+                  {error}
+                </div>
+              )}
+
+              {success && (
+                <div
+                  className="edit-profile-success"
+                  role="status"
+                >
+                  <CheckCircle2
+                    size={18}
+                  />
 
                   <span>
-                    {user.email}
+                    Profile updated
+                    successfully.
+                    Redirecting...
                   </span>
                 </div>
-              </aside>
-            </div>
+              )}
+
+              <div className="edit-profile-actions">
+                <Link
+                  to="/profile"
+                  className="edit-profile-cancel"
+                >
+                  Cancel
+                </Link>
+
+                <button
+                  type="submit"
+                  className="edit-profile-save"
+                  disabled={
+                    isSubmitting ||
+                    success
+                  }
+                >
+                  <Save
+                    size={18}
+                  />
+
+                  {isSubmitting
+                    ? "Saving..."
+                    : "Save Changes"}
+                </button>
+              </div>
+            </form>
           </div>
-        </section>
+        </div>
       </main>
 
       <Footer />
     </div>
   );
 }
-
-export default EditProfile;

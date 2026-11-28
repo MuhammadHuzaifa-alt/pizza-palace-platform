@@ -7,6 +7,14 @@ if (!API_BASE_URL) {
   );
 }
 
+const API_ORIGIN =
+  new URL(API_BASE_URL).origin;
+
+export {
+  API_BASE_URL,
+  API_ORIGIN,
+};
+
 export interface AdminUser {
   id: number;
   name: string;

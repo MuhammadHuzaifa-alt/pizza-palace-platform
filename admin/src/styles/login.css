@@ -259,6 +259,13 @@
   flex-shrink: 0;
 
   color: var(--color-text-muted);
+
+  transition:
+    color var(--transition-fast);
+}
+
+.admin-login__input:focus-within > svg {
+  color: var(--color-primary-light);
 }
 
 .admin-login__input input {
@@ -266,22 +273,55 @@
 
   min-width: 0;
 
+  height: 100%;
+
   padding: 0;
 
-  border: 0;
-  outline: 0;
+  /*
+   * The input itself must NEVER have
+   * its own focus border.
+   */
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 
-  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+
+  background: transparent !important;
 
   color: var(--color-white);
+
+  font-family: inherit;
 
   font-size: 13px;
 }
 
-.admin-login__input input::placeholder {
-  color: #606060;
+.admin-login__input input:focus,
+.admin-login__input input:focus-visible,
+.admin-login__input input:active {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  background: transparent !important;
 }
 
+.admin-login__input input::placeholder {
+  color: #606060;
+
+  opacity: 1;
+}
+
+.admin-login__input input::selection {
+  background: #000000;
+  color: #ffffff;
+}
+
+.admin-login__input input::-moz-selection {
+  background: #000000;
+  color: #ffffff;
+}
 /* ========================================
    PASSWORD
 ======================================== */
@@ -298,6 +338,9 @@
 
   padding: 0;
 
+  border: none;
+  outline: none;
+
   border-radius: 7px;
 
   background: transparent;
@@ -313,6 +356,19 @@
 
 .admin-login__password-toggle:hover {
   background: rgba(255, 255, 255, 0.06);
+
+  color: var(--color-white);
+}
+
+.admin-login__password-toggle:focus,
+.admin-login__password-toggle:focus-visible {
+  border: none;
+  outline: none;
+
+  box-shadow: none;
+
+  background: rgba(255, 255, 255, 0.06);
+
   color: var(--color-white);
 }
 

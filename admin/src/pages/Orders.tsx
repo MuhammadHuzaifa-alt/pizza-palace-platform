@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useAdminAuth } from "../context/AdminAuthContext";
 import {
   CheckCircle2,
   Clock3,
@@ -13,9 +14,7 @@ import {
 } from "lucide-react";
 
 import "../styles/orders.css";
-
-const API_BASE_URL = "http://127.0.0.1:8000/api/admin";
-const ACCESS_TOKEN_KEY = "pizza_palace_admin_access_token";
+import { adminRequest } from "../api/adminApi";
 
 type BackendOrderStatus =
   | "pending"
@@ -345,47 +344,9 @@ function mapOrder(order: AdminOrderResponse): Order {
   };
 }
 
-async function adminRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const token =
-    localStorage.getItem(ACCESS_TOKEN_KEY) || "";
-
-  const headers = new Headers(options.headers);
-
-  headers.set("Content-Type", "application/json");
-
-  if (token) {
-    headers.set(
-      "Authorization",
-      `Bearer ${token}`
-    );
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}${endpoint}`,
-    {
-      ...options,
-      headers,
-    }
-  );
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const message =
-      data?.detail ||
-      data?.message ||
-      "Something went wrong.";
-
-    throw new Error(message);
-  }
-
-  return data as T;
-}
-
 function Orders() {
+  const { accessToken } = useAdminAuth();
+
   const [orders, setOrders] = useState<Order[]>([]);
 
   const [search, setSearch] = useState("");
@@ -410,9 +371,20 @@ function Orders() {
       setIsLoading(true);
       setError("");
 
+      if (!accessToken) {
+        setError(
+          "Admin authentication token is not available."
+        );
+        return;
+      }
+
       const response =
         await adminRequest<AdminOrderResponse[]>(
-          "/orders/"
+          "/orders/",
+          {
+            method: "GET",
+            token: accessToken,
+          }
         );
 
       setOrders(response.map(mapOrderWithDatabaseId));
@@ -428,8 +400,14 @@ function Orders() {
   };
 
   useEffect(() => {
-    void loadOrders();
-  }, []);
+    if (!accessToken) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+      void loadOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessToken]);
 
   const filteredOrders = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -488,6 +466,13 @@ function Orders() {
       setUpdatingOrderId(orderId);
       setError("");
 
+      if (!accessToken) {
+        setError(
+          "Admin authentication token is not available."
+        );
+        return;
+      }
+
       const existingOrder = orders.find(
         (order) => order.id === orderId
       );
@@ -503,13 +488,15 @@ function Orders() {
           )}/`,
           {
             method: "PATCH",
+            token: accessToken,
             body: JSON.stringify({
               status: backendStatus,
             }),
           }
         );
 
-      const updatedOrder = mapOrderWithDatabaseId(response);
+      const updatedOrder =
+        mapOrderWithDatabaseId(response);
 
       setOrders((currentOrders) =>
         currentOrders.map((order) =>

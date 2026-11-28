@@ -1,18 +1,18 @@
 import {
-  CalendarDays,
-  CheckCircle2,
-  ChevronRight,
-  Clock3,
-  Mail,
-  MapPin,
-  Phone,
   Search,
-  ShoppingBag,
-  UserRound,
+  Users as UsersIcon,
+  UserCheck,
+  UserX,
+  Eye,
   X,
-  XCircle,
+  MapPin,
+  ShoppingBag,
+  Phone,
+  Mail,
+  CalendarDays,
+  ShieldCheck,
+  ShieldOff,
 } from "lucide-react";
-
 import {
   useCallback,
   useEffect,
@@ -21,57 +21,52 @@ import {
 } from "react";
 
 import { adminRequest } from "../api/adminApi";
-
+import { useAdminAuth } from "../context/AdminAuthContext";
 import "../styles/users.css";
 
-type UserStatus = "Active" | "Inactive";
+type UserStatus =
+  | "active"
+  | "inactive";
 
 interface CustomerAddress {
   id: number;
-  label: string;
+  label?: string;
   full_name: string;
   phone: string;
   address_line: string;
-  area: string;
+  area?: string;
   city: string;
-  postal_code: string;
-  delivery_instructions: string;
+  postal_code?: string;
+  delivery_instructions?: string;
   is_default: boolean;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 interface CustomerOrderItem {
   id: number;
-  menu_item: number;
-  item_name: string;
-  item_price: string | number;
+  menu_item?: number | null;
+  menu_item_name?: string;
+  name?: string;
   quantity: number;
-  subtotal: string | number;
-  created_at: string;
+  unit_price?: string | number;
+  total_price?: string | number;
+  price?: string | number;
 }
 
 interface CustomerOrder {
   id: number;
   order_number: string;
   status: string;
-  payment_status: string;
-  payment_method: string;
-  delivery_full_name: string;
-  delivery_phone: string;
-  delivery_address: string;
-  delivery_area: string;
-  delivery_city: string;
-  delivery_postal_code: string;
-  delivery_instructions: string;
-  subtotal: string | number;
-  delivery_fee: string | number;
-  discount: string | number;
-  total_amount: string | number;
-  notes: string;
-  items: CustomerOrderItem[];
+  payment_status?: string;
+  payment_method?: string;
+  subtotal?: string | number;
+  delivery_fee?: string | number;
+  discount?: string | number;
+  total?: string | number;
+  total_amount?: string | number;
   created_at: string;
-  updated_at: string;
+  items?: CustomerOrderItem[];
 }
 
 interface User {
@@ -80,37 +75,46 @@ interface User {
   name: string;
   email: string;
   phone: string;
-  registered: string;
-  orders: number;
-  spending: number;
   status: UserStatus;
+  totalOrders: number;
+  totalSpent: number;
+  createdAt: string;
+  lastOrderAt?: string | null;
 }
 
 interface UserApi {
   id: number;
+  name?: string;
   email: string;
-  full_name: string;
-  phone: string;
+  phone?: string;
   is_active: boolean;
-  date_joined: string;
-  updated_at: string;
-  order_count: number;
-  total_spent: number | string;
+  total_orders?: number;
+  total_spent?: string | number;
+  created_at: string;
+  last_order_at?: string | null;
 }
 
 interface UserDetailApi extends UserApi {
-  addresses: CustomerAddress[];
-  orders: CustomerOrder[];
+  addresses?: CustomerAddress[];
+  orders?: CustomerOrder[];
 }
 
-const ACCESS_TOKEN_KEY =
-  "pizza_palace_admin_access_token";
+const formatCurrency = (
+  value: string | number | undefined | null
+) => {
+  const amount = Number(value ?? 0);
 
-function formatCurrency(amount: number) {
-  return `Rs. ${amount.toLocaleString()}`;
-}
+  return `Rs ${amount.toLocaleString(
+    "en-PK",
+    {
+      maximumFractionDigits: 0,
+    }
+  )}`;
+};
 
-function formatDate(value: string) {
+const formatDate = (
+  value: string | undefined | null
+) => {
   if (!value) {
     return "—";
   }
@@ -121,14 +125,19 @@ function formatDate(value: string) {
     return "—";
   }
 
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+  return date.toLocaleDateString(
+    "en-PK",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }
+  );
+};
 
-function formatDateTime(value: string) {
+const formatDateTime = (
+  value: string | undefined | null
+) => {
   if (!value) {
     return "—";
   }
@@ -139,60 +148,80 @@ function formatDateTime(value: string) {
     return "—";
   }
 
-  return date.toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
+  return date.toLocaleString(
+    "en-PK",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }
+  );
+};
 
-function formatOrderStatus(status: string) {
+const formatOrderStatus = (
+  status: string
+) => {
   return status
     .replace(/_/g, " ")
     .replace(/\b\w/g, (letter) =>
       letter.toUpperCase()
     );
-}
+};
 
-function formatPaymentMethod(method: string) {
+const formatPaymentMethod = (
+  method: string | undefined
+) => {
+  if (!method) {
+    return "—";
+  }
+
   return method
     .replace(/_/g, " ")
     .replace(/\b\w/g, (letter) =>
       letter.toUpperCase()
     );
-}
+};
 
-function mapUser(user: UserApi): User {
-  return {
-    id: `USR-${String(user.id).padStart(3, "0")}`,
-    numericId: user.id,
-    name: user.full_name || "Unnamed Customer",
-    email: user.email,
-    phone: user.phone || "—",
-    registered: formatDate(user.date_joined),
-    orders: user.order_count,
-    spending: Number(user.total_spent) || 0,
-    status: user.is_active ? "Active" : "Inactive",
-  };
-}
+const mapUser = (
+  user: UserApi
+): User => ({
+  id: String(user.id),
+  numericId: user.id,
+  name: user.name || "Unnamed Customer",
+  email: user.email,
+  phone: user.phone || "—",
+  status: user.is_active
+    ? "active"
+    : "inactive",
+  totalOrders: Number(
+    user.total_orders ?? 0
+  ),
+  totalSpent: Number(
+    user.total_spent ?? 0
+  ),
+  createdAt: user.created_at,
+  lastOrderAt:
+    user.last_order_at ?? null,
+});
 
-function mapUserDetail(user: UserDetailApi) {
-  return {
-    user: mapUser(user),
-    addresses: user.addresses || [],
-    orders: user.orders || [],
-  };
-}
+const mapUserDetail = (
+  user: UserDetailApi
+): User => mapUser(user);
 
 function Users() {
-  const [users, setUsers] = useState<User[]>([]);
+  const { accessToken } =
+    useAdminAuth();
 
-  const [search, setSearch] = useState("");
+  const [users, setUsers] =
+    useState<User[]>([]);
+
+  const [search, setSearch] =
+    useState("");
 
   const [statusFilter, setStatusFilter] =
-    useState<"All" | UserStatus>("All");
+    useState<"all" | UserStatus>("all");
 
   const [selectedUser, setSelectedUser] =
     useState<User | null>(null);
@@ -207,9 +236,6 @@ function Users() {
     setSelectedOrders,
   ] = useState<CustomerOrder[]>([]);
 
-  const [isDetailsOpen, setIsDetailsOpen] =
-    useState(false);
-
   const [
     isDetailsLoading,
     setIsDetailsLoading,
@@ -220,272 +246,180 @@ function Users() {
     setIsUpdatingStatus,
   ] = useState(false);
 
+  const [error, setError] =
+    useState<string | null>(null);
+
   const [
     detailsError,
     setDetailsError,
-  ] = useState("");
+  ] = useState<string | null>(null);
 
-  const [isLoading, setIsLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  const loadUsers = useCallback(async () => {
-    const token =
-      localStorage.getItem(
-        ACCESS_TOKEN_KEY
-      ) || "";
-
-    if (!token) {
-      setError(
-        "Admin authentication token was not found."
-      );
-
-      setIsLoading(false);
-
-      return;
-    }
-
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const response =
-        await adminRequest<UserApi[]>(
-          "/users/",
-          {
-            token,
-          }
-        );
-
-      setUsers(
-        response.map(mapUser)
-      );
-    } catch (requestError) {
-      console.error(
-        "Failed to load customers:",
-        requestError
-      );
-
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Failed to load customers."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadUsers();
-  }, [loadUsers]);
-
-  const stats = useMemo(() => {
-    const totalCustomers = users.length;
-
-    const activeCustomers =
-      users.filter(
-        (user) => user.status === "Active"
-      ).length;
-
-    const inactiveCustomers =
-      users.filter(
-        (user) => user.status === "Inactive"
-      ).length;
-
-    const totalOrders =
-      users.reduce(
-        (sum, user) => sum + user.orders,
-        0
-      );
-
-    const totalSpending =
-      users.reduce(
-        (sum, user) => sum + user.spending,
-        0
-      );
-
-    return {
-      totalCustomers,
-      activeCustomers,
-      inactiveCustomers,
-      totalOrders,
-      totalSpending,
-    };
-  }, [users]);
-
-  const filteredUsers = useMemo(() => {
-    const query =
-      search.trim().toLowerCase();
-
-    return users.filter((user) => {
-      const matchesSearch =
-        !query ||
-        user.name
-          .toLowerCase()
-          .includes(query) ||
-        user.email
-          .toLowerCase()
-          .includes(query) ||
-        user.phone
-          .toLowerCase()
-          .includes(query);
-
-      const matchesStatus =
-        statusFilter === "All" ||
-        user.status === statusFilter;
-
-      return (
-        matchesSearch &&
-        matchesStatus
-      );
-    });
-  }, [
-    users,
-    search,
-    statusFilter,
-  ]);
-
-  const openCustomerDetails = async (
-    user: User
-  ) => {
-    const token =
-      localStorage.getItem(
-        ACCESS_TOKEN_KEY
-      ) || "";
-
-    setSelectedUser(user);
-    setSelectedAddresses([]);
-    setSelectedOrders([]);
-    setDetailsError("");
-    setIsDetailsOpen(true);
-
-    if (!token) {
-      setDetailsError(
-        "Admin authentication token was not found."
-      );
-
-      return;
-    }
-
-    setIsDetailsLoading(true);
-
-    try {
-      const response =
-        await adminRequest<UserDetailApi>(
-          `/users/${user.numericId}/`,
-          {
-            token,
-          }
-        );
-
-      const details =
-        mapUserDetail(response);
-
-      setSelectedUser(details.user);
-
-      setSelectedAddresses(
-        details.addresses
-      );
-
-      setSelectedOrders(
-        details.orders
-      );
-    } catch (requestError) {
-      console.error(
-        "Failed to load customer details:",
-        requestError
-      );
-
-      setDetailsError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Failed to load customer details."
-      );
-    } finally {
-      setIsDetailsLoading(false);
-    }
-  };
-
-  const updateCustomerStatus =
+  const loadUsers = useCallback(
     async () => {
-      if (!selectedUser) {
+      if (!accessToken) {
         return;
       }
 
-      const token =
-        localStorage.getItem(
-          ACCESS_TOKEN_KEY
-        ) || "";
+      try {
+        setError(null);
 
-      if (!token) {
-        setDetailsError(
-          "Admin authentication token was not found."
+        const response =
+          await adminRequest<
+            UserApi[] | {
+              results: UserApi[];
+            }
+          >(
+            "/users/",
+            {
+              method: "GET",
+              token: accessToken,
+            }
+          );
+
+        const data = Array.isArray(
+          response
+        )
+          ? response
+          : response.results;
+
+        setUsers(
+          data.map(mapUser)
         );
+      } catch (requestError) {
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Failed to load users."
+        );
+      }
+    },
+    [accessToken]
+  );
 
+  useEffect(() => {
+    if (!accessToken) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+     void loadUsers();
+  }, [
+    accessToken,
+    loadUsers,
+  ]);
+
+  const openCustomerDetails =
+    useCallback(
+      async (user: User) => {
+        if (!accessToken) {
+          return;
+        }
+
+        setSelectedUser(user);
+        setSelectedAddresses([]);
+        setSelectedOrders([]);
+        setDetailsError(null);
+        setIsDetailsLoading(true);
+
+        try {
+          const response =
+            await adminRequest<UserDetailApi>(
+              `/users/${user.numericId}/`,
+              {
+                method: "GET",
+                token: accessToken,
+              }
+            );
+
+          const mappedUser =
+            mapUserDetail(response);
+
+          setSelectedUser(mappedUser);
+          setSelectedAddresses(
+            response.addresses ?? []
+          );
+          setSelectedOrders(
+            response.orders ?? []
+          );
+        } catch (requestError) {
+          setDetailsError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Failed to load customer details."
+          );
+        } finally {
+          setIsDetailsLoading(false);
+        }
+      },
+      [accessToken]
+    );
+
+  const closeCustomerDetails =
+    useCallback(() => {
+      if (isUpdatingStatus) {
+        return;
+      }
+
+      setSelectedUser(null);
+      setSelectedAddresses([]);
+      setSelectedOrders([]);
+      setDetailsError(null);
+    }, [isUpdatingStatus]);
+
+  const updateCustomerStatus =
+    useCallback(async () => {
+      if (
+        !accessToken ||
+        !selectedUser
+      ) {
         return;
       }
 
       const nextIsActive =
-        selectedUser.status !== "Active";
-
-      const actionLabel = nextIsActive
-        ? "activate"
-        : "deactivate";
-
-      const confirmed = window.confirm(
-        `Are you sure you want to ${actionLabel} ${selectedUser.name}?`
-      );
-
-      if (!confirmed) {
-        return;
-      }
-
-      setIsUpdatingStatus(true);
-      setDetailsError("");
+        selectedUser.status !==
+        "active";
 
       try {
+        setIsUpdatingStatus(true);
+        setDetailsError(null);
+
         const response =
           await adminRequest<UserDetailApi>(
             `/users/${selectedUser.numericId}/`,
             {
-              token,
               method: "PATCH",
+              token: accessToken,
               body: JSON.stringify({
-                is_active: nextIsActive,
+                is_active:
+                  nextIsActive,
               }),
             }
           );
 
-        const details =
+        const updatedUser =
           mapUserDetail(response);
 
-        setSelectedUser(details.user);
+        setSelectedUser(
+          updatedUser
+        );
 
         setSelectedAddresses(
-          details.addresses
+          response.addresses ?? []
         );
 
         setSelectedOrders(
-          details.orders
+          response.orders ?? []
         );
 
         setUsers((currentUsers) =>
           currentUsers.map((user) =>
             user.numericId ===
             selectedUser.numericId
-              ? details.user
+              ? updatedUser
               : user
           )
         );
       } catch (requestError) {
-        console.error(
-          "Failed to update customer status:",
-          requestError
-        );
-
         setDetailsError(
           requestError instanceof Error
             ? requestError.message
@@ -494,30 +428,95 @@ function Users() {
       } finally {
         setIsUpdatingStatus(false);
       }
-    };
+    }, [
+      accessToken,
+      selectedUser,
+    ]);
 
-  const closeCustomerDetails = () => {
-    setIsDetailsOpen(false);
-    setSelectedUser(null);
-    setSelectedAddresses([]);
-    setSelectedOrders([]);
-    setDetailsError("");
-    setIsUpdatingStatus(false);
-  };
+  const filteredUsers =
+    useMemo(() => {
+      const normalizedSearch =
+        search
+          .trim()
+          .toLowerCase();
+
+      return users.filter((user) => {
+        const matchesSearch =
+          !normalizedSearch ||
+          user.name
+            .toLowerCase()
+            .includes(
+              normalizedSearch
+            ) ||
+          user.email
+            .toLowerCase()
+            .includes(
+              normalizedSearch
+            ) ||
+          user.phone
+            .toLowerCase()
+            .includes(
+              normalizedSearch
+            );
+
+        const matchesStatus =
+          statusFilter === "all" ||
+          user.status ===
+            statusFilter;
+
+        return (
+          matchesSearch &&
+          matchesStatus
+        );
+      });
+    }, [
+      users,
+      search,
+      statusFilter,
+    ]);
+
+  const totalUsers =
+    users.length;
+
+  const activeUsers =
+    users.filter(
+      (user) =>
+        user.status === "active"
+    ).length;
+
+  const inactiveUsers =
+    users.filter(
+      (user) =>
+        user.status === "inactive"
+    ).length;
+
+  const totalRevenue =
+    users.reduce(
+      (sum, user) =>
+        sum + user.totalSpent,
+      0
+    );
+
+  const selectedUserOrderTotal =
+    selectedOrders.reduce(
+      (sum, order) =>
+        sum +
+        Number(
+          order.total ??
+            order.total_amount ??
+            0
+        ),
+      0
+    );
 
   return (
-    <section className="users-page">
-      <div className="users-page__header">
+    <div className="users-page">
+      <div className="users-page-header">
         <div>
-          <span className="users-page__eyebrow">
-            CUSTOMER MANAGEMENT
-          </span>
-
           <h1>Customers</h1>
-
           <p>
             Manage customer accounts,
-            activity and order history.
+            addresses, and order history.
           </p>
         </div>
       </div>
@@ -530,53 +529,63 @@ function Users() {
 
       <div className="users-stats">
         <div className="users-stat-card">
-          <div className="users-stat-card__icon">
-            <UserRound size={20} />
+          <div className="users-stat-icon">
+            <UsersIcon size={20} />
           </div>
 
           <div>
-            <span>Total Customers</span>
+            <span>
+              Total Customers
+            </span>
             <strong>
-              {stats.totalCustomers}
+              {totalUsers}
             </strong>
           </div>
         </div>
 
         <div className="users-stat-card">
-          <div className="users-stat-card__icon users-stat-card__icon--success">
-            <CheckCircle2 size={20} />
+          <div className="users-stat-icon">
+            <UserCheck size={20} />
           </div>
 
           <div>
-            <span>Active Customers</span>
+            <span>
+              Active Customers
+            </span>
             <strong>
-              {stats.activeCustomers}
+              {activeUsers}
             </strong>
           </div>
         </div>
 
         <div className="users-stat-card">
-          <div className="users-stat-card__icon users-stat-card__icon--warning">
-            <Clock3 size={20} />
+          <div className="users-stat-icon">
+            <UserX size={20} />
           </div>
 
           <div>
-            <span>Inactive</span>
+            <span>
+              Inactive Customers
+            </span>
             <strong>
-              {stats.inactiveCustomers}
+              {inactiveUsers}
             </strong>
           </div>
         </div>
 
         <div className="users-stat-card">
-          <div className="users-stat-card__icon users-stat-card__icon--red">
+          <div className="users-stat-icon">
             <ShoppingBag size={20} />
           </div>
 
           <div>
-            <span>Total Orders</span>
+            <span>
+              Customer Revenue
+            </span>
             <strong>
-              {stats.totalOrders}
+              {formatCurrency(
+                totalRevenue
+              )}
             </strong>
           </div>
         </div>
@@ -587,11 +596,13 @@ function Users() {
           <Search size={18} />
 
           <input
-            type="search"
-            placeholder="Search customer, email or phone..."
+            type="text"
+            placeholder="Search customers..."
             value={search}
             onChange={(event) =>
-              setSearch(event.target.value)
+              setSearch(
+                event.target.value
+              )
             }
           />
         </div>
@@ -600,12 +611,12 @@ function Users() {
           <button
             type="button"
             className={
-              statusFilter === "All"
-                ? "users-filter users-filter--active"
-                : "users-filter"
+              statusFilter === "all"
+                ? "active"
+                : ""
             }
             onClick={() =>
-              setStatusFilter("All")
+              setStatusFilter("all")
             }
           >
             All
@@ -614,12 +625,12 @@ function Users() {
           <button
             type="button"
             className={
-              statusFilter === "Active"
-                ? "users-filter users-filter--active"
-                : "users-filter"
+              statusFilter === "active"
+                ? "active"
+                : ""
             }
             onClick={() =>
-              setStatusFilter("Active")
+              setStatusFilter("active")
             }
           >
             Active
@@ -628,12 +639,15 @@ function Users() {
           <button
             type="button"
             className={
-              statusFilter === "Inactive"
-                ? "users-filter users-filter--active"
-                : "users-filter"
+              statusFilter ===
+              "inactive"
+                ? "active"
+                : ""
             }
             onClick={() =>
-              setStatusFilter("Inactive")
+              setStatusFilter(
+                "inactive"
+              )
             }
           >
             Inactive
@@ -648,613 +662,576 @@ function Users() {
               <tr>
                 <th>Customer</th>
                 <th>Contact</th>
-                <th>Registered</th>
-                <th>Orders</th>
-                <th>Total Spending</th>
                 <th>Status</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+                <th>Joined</th>
                 <th>Action</th>
               </tr>
             </thead>
 
             <tbody>
-              {isLoading ? (
+              {filteredUsers.length ===
+              0 ? (
                 <tr>
                   <td
                     colSpan={7}
-                    className="users-loading"
+                    className="users-empty"
                   >
-                    Loading customers...
+                    No customers found.
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((user) => (
-                  <tr
-                    key={user.numericId}
-                  >
-                    <td>
-                      <div className="user-table-customer">
-                        <div className="user-table-avatar">
-                          {user.name
-                            .charAt(0)
-                            .toUpperCase()}
-                        </div>
+                filteredUsers.map(
+                  (user) => (
+                    <tr key={user.id}>
+                      <td>
+                        <div className="user-customer-cell">
+                          <div className="user-avatar">
+                            {user.name
+                              .charAt(
+                                0
+                              )
+                              .toUpperCase()}
+                          </div>
 
-                        <div>
-                          <strong>
-                            {user.name}
-                          </strong>
+                          <div>
+                            <strong>
+                              {user.name}
+                            </strong>
+
+                            <span>
+                              #{user.numericId}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div className="user-contact-cell">
+                          <span>
+                            <Mail
+                              size={14}
+                            />
+                            {
+                              user.email
+                            }
+                          </span>
 
                           <span>
-                            {user.id}
+                            <Phone
+                              size={14}
+                            />
+                            {
+                              user.phone
+                            }
                           </span>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td>
-                      <div className="user-contact">
-                        <span>
-                          <Mail size={13} />
-                          {user.email}
+                      <td>
+                        <span
+                          className={`user-status user-status-${user.status}`}
+                        >
+                          {user.status ===
+                          "active" ? (
+                            <UserCheck
+                              size={14}
+                            />
+                          ) : (
+                            <UserX
+                              size={14}
+                            />
+                          )}
+
+                          {user.status ===
+                          "active"
+                            ? "Active"
+                            : "Inactive"}
                         </span>
+                      </td>
 
-                        <span>
-                          <Phone size={13} />
-                          {user.phone}
-                        </span>
-                      </div>
-                    </td>
+                      <td>
+                        {user.totalOrders}
+                      </td>
 
-                    <td>
-                      <span className="user-date">
-                        {user.registered}
-                      </span>
-                    </td>
+                      <td>
+                        <strong>
+                          {formatCurrency(
+                            user.totalSpent
+                          )}
+                        </strong>
+                      </td>
 
-                    <td>
-                      <strong className="user-orders-count">
-                        {user.orders}
-                      </strong>
-                    </td>
-
-                    <td>
-                      <strong className="user-spending">
-                        {formatCurrency(
-                          user.spending
+                      <td>
+                        {formatDate(
+                          user.createdAt
                         )}
-                      </strong>
-                    </td>
+                      </td>
 
-                    <td>
-                      <span
-                        className={`user-status user-status--${user.status.toLowerCase()}`}
-                      >
-                        <span />
-                        {user.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <button
-                        type="button"
-                        className="user-view-button"
-                        onClick={() =>
-                          void openCustomerDetails(
-                            user
-                          )
-                        }
-                      >
-                        View
-                        <ChevronRight
-                          size={15}
-                        />
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                      <td>
+                        <button
+                          type="button"
+                          className="users-view-button"
+                          onClick={() =>
+                            void openCustomerDetails(
+                              user
+                            )
+                          }
+                        >
+                          <Eye
+                            size={16}
+                          />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                )
               )}
             </tbody>
           </table>
         </div>
-
-        {!isLoading &&
-          filteredUsers.length === 0 && (
-            <div className="users-empty">
-              <UserRound size={34} />
-
-              <h3>
-                No customers found
-              </h3>
-
-              <p>
-                Try changing your search
-                or status filter.
-              </p>
-            </div>
-          )}
       </div>
 
-      {isDetailsOpen &&
-        selectedUser && (
+      {selectedUser && (
+        <div
+          className="users-modal-backdrop"
+          onClick={closeCustomerDetails}
+        >
           <div
-            className="customer-modal-backdrop"
-            onMouseDown={(event) => {
-              if (
-                event.target ===
-                event.currentTarget
-              ) {
-                closeCustomerDetails();
-              }
-            }}
+            className="users-modal"
+            onClick={(event) =>
+              event.stopPropagation()
+            }
           >
-            <div
-              className="customer-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="customer-modal-title"
-            >
-              <div className="customer-modal__header">
-                <div className="customer-modal__identity">
-                  <div className="customer-modal__avatar">
+            <div className="users-modal-header">
+              <div>
+                <h2>
+                  Customer Details
+                </h2>
+
+                <p>
+                  Customer #
+                  {
+                    selectedUser.numericId
+                  }
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="users-modal-close"
+                onClick={
+                  closeCustomerDetails
+                }
+                disabled={
+                  isUpdatingStatus
+                }
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {detailsError && (
+              <div className="users-error">
+                {detailsError}
+              </div>
+            )}
+
+            {isDetailsLoading ? (
+              <div className="users-modal-loading">
+                Loading customer
+                details...
+              </div>
+            ) : (
+              <div className="users-modal-content">
+                <div className="users-detail-profile">
+                  <div className="users-detail-avatar">
                     {selectedUser.name
                       .charAt(0)
                       .toUpperCase()}
                   </div>
 
                   <div>
-                    <span className="customer-modal__eyebrow">
-                      CUSTOMER PROFILE
+                    <h3>
+                      {
+                        selectedUser.name
+                      }
+                    </h3>
+
+                    <span
+                      className={`user-status user-status-${selectedUser.status}`}
+                    >
+                      {selectedUser.status ===
+                      "active" ? (
+                        <UserCheck
+                          size={14}
+                        />
+                      ) : (
+                        <UserX
+                          size={14}
+                        />
+                      )}
+
+                      {selectedUser.status ===
+                      "active"
+                        ? "Active"
+                        : "Inactive"}
                     </span>
-
-                    <h2 id="customer-modal-title">
-                      {selectedUser.name}
-                    </h2>
-
-                    <p>
-                      {selectedUser.id}
-                    </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="customer-modal__close"
-                  onClick={
-                    closeCustomerDetails
-                  }
-                  aria-label="Close customer details"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="customer-modal__body">
-                {isDetailsLoading ? (
-                  <div className="users-loading">
-                    Loading customer details...
+                <div className="users-detail-grid">
+                  <div className="users-detail-item">
+                    <Mail size={16} />
+                    <div>
+                      <span>
+                        Email
+                      </span>
+                      <strong>
+                        {
+                          selectedUser.email
+                        }
+                      </strong>
+                    </div>
                   </div>
-                ) : (
-                  <>
-                    {detailsError && (
-                      <div className="users-error">
-                        {detailsError}
-                      </div>
-                    )}
 
-                    <div className="customer-profile-grid">
-                      <div className="customer-profile-card">
-                        <span>
-                          Account Status
-                        </span>
+                  <div className="users-detail-item">
+                    <Phone size={16} />
+                    <div>
+                      <span>
+                        Phone
+                      </span>
+                      <strong>
+                        {
+                          selectedUser.phone
+                        }
+                      </strong>
+                    </div>
+                  </div>
 
-                        <div
-                          className={`customer-profile-status customer-profile-status--${selectedUser.status.toLowerCase()}`}
-                        >
-                          {selectedUser.status ===
-                          "Active" ? (
-                            <CheckCircle2
-                              size={15}
-                            />
-                          ) : (
-                            <XCircle
-                              size={15}
-                            />
-                          )}
+                  <div className="users-detail-item">
+                    <CalendarDays
+                      size={16}
+                    />
+                    <div>
+                      <span>
+                        Joined
+                      </span>
+                      <strong>
+                        {formatDate(
+                          selectedUser.createdAt
+                        )}
+                      </strong>
+                    </div>
+                  </div>
 
-                          {selectedUser.status}
-                        </div>
-                      </div>
+                  <div className="users-detail-item">
+                    <ShoppingBag
+                      size={16}
+                    />
+                    <div>
+                      <span>
+                        Total Orders
+                      </span>
+                      <strong>
+                        {
+                          selectedUser.totalOrders
+                        }
+                      </strong>
+                    </div>
+                  </div>
 
-                      <div className="customer-profile-card">
-                        <span>
-                          Total Orders
-                        </span>
+                  <div className="users-detail-item">
+                    <ShieldCheck
+                      size={16}
+                    />
+                    <div>
+                      <span>
+                        Total Spent
+                      </span>
+                      <strong>
+                        {formatCurrency(
+                          selectedUser.totalSpent
+                        )}
+                      </strong>
+                    </div>
+                  </div>
 
-                        <strong>
-                          {selectedUser.orders}
-                        </strong>
-                      </div>
+                  <div className="users-detail-item">
+                    <ShoppingBag
+                      size={16}
+                    />
+                    <div>
+                      <span>
+                        Loaded Order Value
+                      </span>
+                      <strong>
+                        {formatCurrency(
+                          selectedUserOrderTotal
+                        )}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
 
-                      <div className="customer-profile-card">
-                        <span>
-                          Total Spending
-                        </span>
-
-                        <strong>
-                          {formatCurrency(
-                            selectedUser.spending
-                          )}
-                        </strong>
-                      </div>
-
-                      <div className="customer-profile-card">
-                        <span>
-                          Average Order
-                        </span>
-
-                        <strong>
-                          {formatCurrency(
-                            Math.round(
-                              selectedUser.spending /
-                                Math.max(
-                                  selectedUser.orders,
-                                  1
-                                )
-                            )
-                          )}
-                        </strong>
-                      </div>
+                <div className="users-detail-section">
+                  <div className="users-detail-section-header">
+                    <div>
+                      <MapPin
+                        size={18}
+                      />
+                      <h3>
+                        Saved Addresses
+                      </h3>
                     </div>
 
-                    <div className="customer-section">
-                      <div className="customer-section__heading">
-                        <div>
-                          <span>
-                            CUSTOMER INFORMATION
-                          </span>
+                    <span>
+                      {
+                        selectedAddresses.length
+                      }
+                    </span>
+                  </div>
 
-                          <h3>
-                            Contact Details
-                          </h3>
-                        </div>
-                      </div>
-
-                      <div className="customer-contact-grid">
-                        <div className="customer-contact-item">
-                          <div>
-                            <Mail size={17} />
-                          </div>
-
-                          <span>
-                            Email
-                          </span>
-
-                          <strong>
-                            {selectedUser.email}
-                          </strong>
-                        </div>
-
-                        <div className="customer-contact-item">
-                          <div>
-                            <Phone size={17} />
-                          </div>
-
-                          <span>
-                            Phone
-                          </span>
-
-                          <strong>
-                            {selectedUser.phone}
-                          </strong>
-                        </div>
-
-                        <div className="customer-contact-item">
-                          <div>
-                            <CalendarDays
-                              size={17}
-                            />
-                          </div>
-
-                          <span>
-                            Registered
-                          </span>
-
-                          <strong>
-                            {selectedUser.registered}
-                          </strong>
-                        </div>
-                      </div>
+                  {selectedAddresses.length ===
+                  0 ? (
+                    <div className="users-detail-empty">
+                      No saved addresses.
                     </div>
+                  ) : (
+                    <div className="users-address-list">
+                      {selectedAddresses.map(
+                        (address) => (
+                          <div
+                            className="users-address-card"
+                            key={
+                              address.id
+                            }
+                          >
+                            <div className="users-address-card-header">
+                              <strong>
+                                {address.label ||
+                                  "Address"}
+                              </strong>
 
-                    <div className="customer-section">
-                      <div className="customer-section__heading">
-                        <div>
-                          <span>
-                            DELIVERY INFORMATION
-                          </span>
-
-                          <h3>
-                            Saved Addresses
-                          </h3>
-                        </div>
-
-                        <strong>
-                          {
-                            selectedAddresses.length
-                          }{" "}
-                          saved
-                        </strong>
-                      </div>
-
-                      <div className="customer-address-grid">
-                        {selectedAddresses.length ===
-                        0 ? (
-                          <div className="customer-address-card">
-                            <div className="customer-address-card__top">
-                              <div className="customer-address-icon">
-                                <MapPin
-                                  size={17}
-                                />
-                              </div>
-
-                              <div>
-                                <strong>
-                                  No saved addresses
-                                </strong>
-                              </div>
+                              {address.is_default && (
+                                <span>
+                                  Default
+                                </span>
+                              )}
                             </div>
 
                             <p>
-                              This customer has
-                              no saved delivery
-                              addresses.
+                              {
+                                address.full_name
+                              }
                             </p>
-                          </div>
-                        ) : (
-                          selectedAddresses.map(
-                            (address) => (
-                              <div
-                                className="customer-address-card"
-                                key={
-                                  address.id
+
+                            <p>
+                              {
+                                address.address_line
+                              }
+                              {address.area
+                                ? `, ${address.area}`
+                                : ""}
+                              {address.city
+                                ? `, ${address.city}`
+                                : ""}
+                              {address.postal_code
+                                ? ` ${address.postal_code}`
+                                : ""}
+                            </p>
+
+                            <p>
+                              {
+                                address.phone
+                              }
+                            </p>
+
+                            {address.delivery_instructions && (
+                              <small>
+                                {
+                                  address.delivery_instructions
                                 }
-                              >
-                                <div className="customer-address-card__top">
-                                  <div className="customer-address-icon">
-                                    <MapPin
-                                      size={17}
-                                    />
-                                  </div>
-
-                                  <div>
-                                    <strong>
-                                      {
-                                        address.label
-                                      }
-                                    </strong>
-
-                                    {address.is_default && (
-                                      <span className="customer-address-default">
-                                        Default
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <p>
-                                  {
-                                    address.address_line
-                                  }
-                                </p>
-
-                                <span>
-                                  {address.area
-                                    ? `${address.area}, `
-                                    : ""}
-                                  {
-                                    address.city
-                                  }
-
-                                  {address.postal_code
-                                    ? `, ${address.postal_code}`
-                                    : ""}
-                                </span>
-
-                                <span>
-                                  {
-                                    address.full_name
-                                  }{" "}
-                                  •{" "}
-                                  {
-                                    address.phone
-                                  }
-                                </span>
-
-                                {address.delivery_instructions && (
-                                  <span>
-                                    Instructions:{" "}
-                                    {
-                                      address.delivery_instructions
-                                    }
-                                  </span>
-                                )}
-                              </div>
-                            )
-                          )
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="customer-section">
-                      <div className="customer-section__heading">
-                        <div>
-                          <span>
-                            ORDER ACTIVITY
-                          </span>
-
-                          <h3>
-                            Order History
-                          </h3>
-                        </div>
-
-                        <strong>
-                          {selectedOrders.length}{" "}
-                          orders
-                        </strong>
-                      </div>
-
-                      <div className="customer-orders">
-                        {selectedOrders.length ===
-                        0 ? (
-                          <div className="customer-order">
-                            <div className="customer-order__icon">
-                              <ShoppingBag
-                                size={17}
-                              />
-                            </div>
-
-                            <div className="customer-order__main">
-                              <strong>
-                                No orders yet
-                              </strong>
-
-                              <p>
-                                This customer
-                                has not placed
-                                any orders.
-                              </p>
-                            </div>
+                              </small>
+                            )}
                           </div>
-                        ) : (
-                          selectedOrders.map(
-                            (order) => (
-                              <div
-                                className="customer-order"
-                                key={order.id}
-                              >
-                                <div className="customer-order__icon">
-                                  <ShoppingBag
-                                    size={17}
-                                  />
-                                </div>
-
-                                <div className="customer-order__main">
-                                  <div>
-                                    <strong>
-                                      {
-                                        order.order_number
-                                      }
-                                    </strong>
-
-                                    <span className="customer-order-status">
-                                      {formatOrderStatus(
-                                        order.status
-                                      )}
-                                    </span>
-                                  </div>
-
-                                  <p>
-                                    {order.items
-                                      .map(
-                                        (
-                                          item
-                                        ) =>
-                                          `${item.item_name} × ${item.quantity}`
-                                      )
-                                      .join(
-                                        ", "
-                                      )}
-                                  </p>
-
-                                  <span>
-                                    {formatDateTime(
-                                      order.created_at
-                                    )}
-                                    {" • "}
-                                    {formatPaymentMethod(
-                                      order.payment_method
-                                    )}
-                                    {" • "}
-                                    {formatOrderStatus(
-                                      order.payment_status
-                                    )}
-                                  </span>
-                                </div>
-
-                                <div className="customer-order__right">
-                                  <strong>
-                                    {formatCurrency(
-                                      Number(
-                                        order.total_amount
-                                      ) || 0
-                                    )}
-                                  </strong>
-
-                                  <span className="customer-order-status">
-                                    {formatOrderStatus(
-                                      order.payment_status
-                                    )}
-                                  </span>
-                                </div>
-                              </div>
-                            )
-                          )
-                        )}
-                      </div>
+                        )
+                      )}
                     </div>
-                  </>
-                )}
-              </div>
+                  )}
+                </div>
 
-              <div className="customer-modal__footer">
-                <span>
-                  Customer information is loaded
-                  directly from the Pizza Palace
-                  database.
-                </span>
+                <div className="users-detail-section">
+                  <div className="users-detail-section-header">
+                    <div>
+                      <ShoppingBag
+                        size={18}
+                      />
+                      <h3>
+                        Order History
+                      </h3>
+                    </div>
 
-                <div className="customer-modal__footer-actions">
-                  <button
-                    type="button"
-                    className={
-                      selectedUser.status ===
-                      "Active"
-                        ? "customer-status-action customer-status-action--danger"
-                        : "customer-status-action customer-status-action--success"
-                    }
-                    onClick={() =>
-                      void updateCustomerStatus()
-                    }
-                    disabled={
-                      isUpdatingStatus
-                    }
-                  >
-                    {isUpdatingStatus
-                      ? "Updating..."
-                      : selectedUser.status ===
-                        "Active"
-                        ? "Deactivate Customer"
-                        : "Activate Customer"}
-                  </button>
+                    <span>
+                      {
+                        selectedOrders.length
+                      }
+                    </span>
+                  </div>
 
-                  <button
-                    type="button"
-                    className="customer-toggle-button"
-                    onClick={
-                      closeCustomerDetails
-                    }
-                    disabled={
-                      isUpdatingStatus
-                    }
-                  >
-                    Close
-                  </button>
+                  {selectedOrders.length ===
+                  0 ? (
+                    <div className="users-detail-empty">
+                      No orders found.
+                    </div>
+                  ) : (
+                    <div className="users-orders-list">
+                      {selectedOrders.map(
+                        (order) => (
+                          <div
+                            className="users-order-card"
+                            key={
+                              order.id
+                            }
+                          >
+                            <div className="users-order-header">
+                              <div>
+                                <strong>
+                                  {
+                                    order.order_number
+                                  }
+                                </strong>
+
+                                <span>
+                                  {formatDateTime(
+                                    order.created_at
+                                  )}
+                                </span>
+                              </div>
+
+                              <span
+                                className={`users-order-status users-order-status-${order.status}`}
+                              >
+                                {formatOrderStatus(
+                                  order.status
+                                )}
+                              </span>
+                            </div>
+
+                            <div className="users-order-meta">
+                              <span>
+                                Payment:{" "}
+                                {formatPaymentMethod(
+                                  order.payment_method
+                                )}
+                              </span>
+
+                              <strong>
+                                {formatCurrency(
+                                  order.total ??
+                                    order.total_amount
+                                )}
+                              </strong>
+                            </div>
+
+                            {order.items &&
+                              order.items
+                                .length >
+                                0 && (
+                                <div className="users-order-items">
+                                  {order.items.map(
+                                    (
+                                      item
+                                    ) => (
+                                      <div
+                                        key={
+                                          item.id
+                                        }
+                                      >
+                                        <span>
+                                          {item.name ||
+                                            item.menu_item_name ||
+                                            "Menu Item"}
+                                        </span>
+
+                                        <span>
+                                          ×{" "}
+                                          {
+                                            item.quantity
+                                          }
+                                        </span>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              )}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
+            )}
+
+            <div className="users-modal-footer">
+              <button
+                type="button"
+                className={
+                  selectedUser.status ===
+                  "active"
+                    ? "users-deactivate-button"
+                    : "users-activate-button"
+                }
+                onClick={() =>
+                  void updateCustomerStatus()
+                }
+                disabled={
+                  isUpdatingStatus ||
+                  isDetailsLoading
+                }
+              >
+                {selectedUser.status ===
+                "active" ? (
+                  <>
+                    <ShieldOff
+                      size={16}
+                    />
+                    {isUpdatingStatus
+                      ? "Deactivating..."
+                      : "Deactivate Customer"}
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck
+                      size={16}
+                    />
+                    {isUpdatingStatus
+                      ? "Activating..."
+                      : "Activate Customer"}
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className="users-cancel-button"
+                onClick={
+                  closeCustomerDetails
+                }
+                disabled={
+                  isUpdatingStatus
+                }
+              >
+                Close
+              </button>
             </div>
           </div>
-        )}
-    </section>
+        </div>
+      )}
+    </div>
   );
 }
 

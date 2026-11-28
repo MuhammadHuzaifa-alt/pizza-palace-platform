@@ -1,3 +1,5 @@
+/* eslint-disable react-refresh/only-export-components */
+
 import {
   createContext,
   useCallback,
@@ -24,6 +26,7 @@ export type User = {
   city: string;
   addressId: number | null;
 };
+
 export type RegisterData = {
   name: string;
   email: string;
@@ -872,15 +875,8 @@ function AuthProvider({
   ======================== */
 
   const saveOrder =
-  useCallback(
-    async (
-      _orderData: Omit<
-        Order,
-        "id" |
-          "userId" |
-          "createdAt"
-      >
-      ): Promise<Order> => {
+    useCallback(
+      async (): Promise<Order> => {
         const token =
           getAccessToken();
 

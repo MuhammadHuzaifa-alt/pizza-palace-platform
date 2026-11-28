@@ -1,6 +1,8 @@
 node_modules
 dist
-.git
 .env
-.env.local
-*.log
+.env.*
+.git
+.gitignore
+.vscode
+.idea

@@ -17,6 +17,7 @@ import {
 } from "react";
 
 import { adminRequest } from "../api/adminApi";
+import { useAdminAuth } from "../context/AdminAuthContext";
 import "../styles/payments.css";
 
 type PaymentMethod =
@@ -68,9 +69,6 @@ interface Payment {
   paidAt: string | null;
   date: string;
 }
-
-const ACCESS_TOKEN_KEY =
-  "pizza_palace_admin_access_token";
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-PK", {
@@ -200,6 +198,8 @@ function mapPayment(payment: PaymentApi): Payment {
 }
 
 function Payments() {
+  const { accessToken } = useAdminAuth();
+
   const [payments, setPayments] =
     useState<Payment[]>([]);
 
@@ -223,14 +223,9 @@ function Payments() {
   const [error, setError] = useState("");
 
   const loadPayments = useCallback(async () => {
-    const token =
-      localStorage.getItem(
-        ACCESS_TOKEN_KEY
-      ) || "";
-
-    if (!token) {
+    if (!accessToken) {
       setError(
-        "Admin authentication token was not found."
+        "Admin authentication token is not available."
       );
 
       setIsLoading(false);
@@ -245,8 +240,8 @@ function Payments() {
       const data = await adminRequest<
         PaymentApi[]
       >("/payments/", {
-        token,
         method: "GET",
+        token: accessToken,
       });
 
       setPayments(data.map(mapPayment));
@@ -264,11 +259,16 @@ function Payments() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [accessToken]);
 
   useEffect(() => {
-    void loadPayments();
-  }, [loadPayments]);
+    if (!accessToken) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+     void loadPayments();
+  }, [accessToken, loadPayments]);
 
   const markPaymentAsPaid = useCallback(
     async (payment: Payment) => {
@@ -287,14 +287,9 @@ function Payments() {
         return;
       }
 
-      const token =
-        localStorage.getItem(
-          ACCESS_TOKEN_KEY
-        ) || "";
-
-      if (!token) {
+      if (!accessToken) {
         setError(
-          "Admin authentication token was not found."
+          "Admin authentication token is not available."
         );
 
         return;
@@ -311,8 +306,8 @@ function Payments() {
           await adminRequest<PaymentApi>(
             `/payments/${payment.numericId}/`,
             {
-              token,
               method: "PATCH",
+              token: accessToken,
               body: JSON.stringify({
                 status: "paid",
               }),
@@ -350,7 +345,7 @@ function Payments() {
         setUpdatingPaymentId(null);
       }
     },
-    []
+    [accessToken]
   );
 
   const filteredPayments = useMemo(() => {

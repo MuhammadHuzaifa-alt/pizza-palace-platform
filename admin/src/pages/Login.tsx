@@ -146,7 +146,7 @@ function Login() {
                 onChange={(event) =>
                   setEmail(event.target.value)
                 }
-                placeholder="admin@pizzapalace.pk"
+                placeholder="Enter your email address"
                 autoComplete="email"
                 required
               />
@@ -217,15 +217,6 @@ function Login() {
         </form>
 
         <div className="admin-login__demo">
-          <span>Demo credentials</span>
-
-          <strong>
-            admin@pizzapalace.pk
-          </strong>
-
-          <small>
-            Password: admin123
-          </small>
         </div>
       </section>
     </main>

@@ -1,0 +1,102 @@
+services:
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: pizza-palace-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: pizza_palace
+      POSTGRES_USER: pizza_palace
+      POSTGRES_PASSWORD: pizza_palace_docker_password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+     - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pizza_palace -d pizza_palace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: pizza-palace-backend
+    restart: unless-stopped
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      DB_ENGINE: postgresql
+
+      POSTGRES_DB: pizza_palace
+      POSTGRES_USER: pizza_palace
+      POSTGRES_PASSWORD: pizza_palace_docker_password
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+
+      DJANGO_SECRET_KEY: docker-development-secret-key-change-before-production
+      DEBUG: "1"
+
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+
+      CORS_ALLOWED_ORIGINS: http://localhost:1500,http://localhost:2000,
+
+      ADMIN_EMAIL: admin@pizzapalace.pk
+      ADMIN_NAME: Pizza Palace Admin
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - backend_media:/app/media
+      - backend_static:/app/staticfiles
+
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_CLIENT_API_URL: http://localhost:8000/api/client
+
+    container_name: pizza-palace-client
+    restart: unless-stopped
+
+    depends_on:
+      - backend
+
+    ports:
+      - "1500:80"
+
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+      args:
+        VITE_ADMIN_API_URL: http://localhost:8000/api/admin
+
+    container_name: pizza-palace-admin
+    restart: unless-stopped
+
+    depends_on:
+      - backend
+
+    ports:
+      - "2000:80"
+
+
+volumes:
+  postgres_data:
+  backend_media:
+  backend_static:

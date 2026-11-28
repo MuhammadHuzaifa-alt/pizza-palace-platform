@@ -6,7 +6,12 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { adminRequest } from "../api/adminApi";
 import { useAdminAuth } from "../context/AdminAuthContext";
@@ -25,10 +30,17 @@ interface ContactMessage {
 }
 
 function ContactMessages() {
-  const { isAuthenticated } = useAdminAuth();
+  const {
+    isAuthenticated,
+    accessToken,
+  } = useAdminAuth();
 
-  const [messages, setMessages] = useState<ContactMessage[]>([]);
-  const [search, setSearch] = useState("");
+  const [messages, setMessages] =
+    useState<ContactMessage[]>([]);
+
+  const [search, setSearch] =
+    useState("");
+
   const [filter, setFilter] = useState<
     "all" | "unread" | "read"
   >("all");
@@ -36,80 +48,108 @@ function ContactMessages() {
   const [selectedMessage, setSelectedMessage] =
     useState<ContactMessage | null>(null);
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState("");
+
   const [actionLoading, setActionLoading] =
     useState<number | null>(null);
 
-  const getToken = () =>
-    localStorage.getItem(
-      "pizza_palace_admin_access_token"
-    );
+  const loadMessages = useCallback(
+    async () => {
+      if (!accessToken || !isAuthenticated) {
+        return;
+      }
 
-  const loadMessages = useCallback(async () => {
-    const token = getToken();
+      setIsLoading(true);
+      setError("");
 
-    if (!token || !isAuthenticated) {
+      try {
+        const params =
+          new URLSearchParams();
+
+        if (search.trim()) {
+          params.set(
+            "search",
+            search.trim()
+          );
+        }
+
+        if (filter === "unread") {
+          params.set(
+            "is_read",
+            "false"
+          );
+        }
+
+        if (filter === "read") {
+          params.set(
+            "is_read",
+            "true"
+          );
+        }
+
+        const query =
+          params.toString();
+
+        const response =
+          await adminRequest<
+            ContactMessage[]
+          >(
+            `/contact-messages/${
+              query ? `?${query}` : ""
+            }`,
+            {
+              method: "GET",
+              token: accessToken,
+            }
+          );
+
+        setMessages(response);
+      } catch (requestError) {
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load contact messages."
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [
+      accessToken,
+      filter,
+      isAuthenticated,
+      search,
+    ]
+  );
+
+  useEffect(() => {
+    if (!accessToken || !isAuthenticated) {
       return;
     }
 
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const params = new URLSearchParams();
-
-      if (search.trim()) {
-        params.set("search", search.trim());
-      }
-
-      if (filter === "unread") {
-        params.set("is_read", "false");
-      }
-
-      if (filter === "read") {
-        params.set("is_read", "true");
-      }
-
-      const query = params.toString();
-
-      const response =
-        await adminRequest<ContactMessage[]>(
-          `/contact-messages/${
-            query ? `?${query}` : ""
-          }`,
-          {
-            method: "GET",
-            token,
-          }
-        );
-
-      setMessages(response);
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Unable to load contact messages."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filter, isAuthenticated, search]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      loadMessages();
-    }, 250);
+    const timer =
+      window.setTimeout(() => {
+        loadMessages();
+      }, 250);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [loadMessages]);
+  }, [
+    accessToken,
+    isAuthenticated,
+    loadMessages,
+  ]);
 
   const unreadCount = useMemo(
     () =>
       messages.filter(
-        (message) => !message.is_read
+        (message) =>
+          !message.is_read
       ).length,
     [messages]
   );
@@ -118,9 +158,7 @@ function ContactMessages() {
     message: ContactMessage,
     isRead: boolean
   ) => {
-    const token = getToken();
-
-    if (!token) {
+    if (!accessToken) {
       return;
     }
 
@@ -133,7 +171,7 @@ function ContactMessages() {
           `/contact-messages/${message.id}/read-status/`,
           {
             method: "PATCH",
-            token,
+            token: accessToken,
             body: JSON.stringify({
               is_read: isRead,
             }),
@@ -167,15 +205,14 @@ function ContactMessages() {
   const deleteMessage = async (
     message: ContactMessage
   ) => {
-    const token = getToken();
-
-    if (!token) {
+    if (!accessToken) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Delete the message from ${message.name}?`
-    );
+    const confirmed =
+      window.confirm(
+        `Delete the message from ${message.name}?`
+      );
 
     if (!confirmed) {
       return;
@@ -189,13 +226,14 @@ function ContactMessages() {
         `/contact-messages/${message.id}/`,
         {
           method: "DELETE",
-          token,
+          token: accessToken,
         }
       );
 
       setMessages((current) =>
         current.filter(
-          (item) => item.id !== message.id
+          (item) =>
+            item.id !== message.id
         )
       );
 
@@ -221,14 +259,23 @@ function ContactMessages() {
     setSelectedMessage(message);
 
     if (!message.is_read) {
-      await markAsRead(message, true);
+      await markAsRead(
+        message,
+        true
+      );
     }
   };
 
-  const formatDate = (value: string) => {
+  const formatDate = (
+    value: string
+  ) => {
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
+    if (
+      Number.isNaN(
+        date.getTime()
+      )
+    ) {
       return value;
     }
 
@@ -278,7 +325,9 @@ function ContactMessages() {
             placeholder="Search messages..."
             value={search}
             onChange={(event) =>
-              setSearch(event.target.value)
+              setSearch(
+                event.target.value
+              )
             }
           />
         </div>
@@ -291,7 +340,9 @@ function ContactMessages() {
                 ? "is-active"
                 : ""
             }
-            onClick={() => setFilter("all")}
+            onClick={() =>
+              setFilter("all")
+            }
           >
             All
           </button>
@@ -317,7 +368,9 @@ function ContactMessages() {
                 ? "is-active"
                 : ""
             }
-            onClick={() => setFilter("read")}
+            onClick={() =>
+              setFilter("read")
+            }
           >
             Read
           </button>
@@ -350,61 +403,65 @@ function ContactMessages() {
           </div>
         ) : (
           <div className="contact-messages-list">
-            {messages.map((message) => (
-              <article
-                key={message.id}
-                className={`contact-message-row ${
-                  message.is_read
-                    ? "contact-message-row--read"
-                    : "contact-message-row--unread"
-                }`}
-                onClick={() =>
-                  openMessage(message)
-                }
-              >
-                <div className="contact-message-avatar">
-                  {message.name
-                    .charAt(0)
-                    .toUpperCase()}
-                </div>
-
-                <div className="contact-message-main">
-                  <div className="contact-message-top">
-                    <strong>
-                      {message.name}
-                    </strong>
-
-                    <time>
-                      {formatDate(
-                        message.created_at
-                      )}
-                    </time>
+            {messages.map(
+              (message) => (
+                <article
+                  key={message.id}
+                  className={`contact-message-row ${
+                    message.is_read
+                      ? "contact-message-row--read"
+                      : "contact-message-row--unread"
+                  }`}
+                  onClick={() =>
+                    openMessage(message)
+                  }
+                >
+                  <div className="contact-message-avatar">
+                    {message.name
+                      .charAt(0)
+                      .toUpperCase()}
                   </div>
 
-                  <div className="contact-message-subject">
-                    {message.subject ||
-                      "No subject"}
+                  <div className="contact-message-main">
+                    <div className="contact-message-top">
+                      <strong>
+                        {message.name}
+                      </strong>
+
+                      <time>
+                        {formatDate(
+                          message.created_at
+                        )}
+                      </time>
+                    </div>
+
+                    <div className="contact-message-subject">
+                      {message.subject ||
+                        "No subject"}
+                    </div>
+
+                    <p>
+                      {message.message}
+                    </p>
                   </div>
 
-                  <p>
-                    {message.message}
-                  </p>
-                </div>
-
-                <div className="contact-message-status">
-                  {message.is_read ? (
-                    <span className="contact-message-read">
-                      <CheckCircle2 size={15} />
-                      Read
-                    </span>
-                  ) : (
-                    <span className="contact-message-unread">
-                      New
-                    </span>
-                  )}
-                </div>
-              </article>
-            ))}
+                  <div className="contact-message-status">
+                    {message.is_read ? (
+                      <span className="contact-message-read">
+                        <CheckCircle2
+                          size={15}
+                        />
+                        Read
+                      </span>
+                    ) : (
+                      <span className="contact-message-unread">
+                        New
+                      </span>
+                    )}
+                  </div>
+                </article>
+              )
+            )}
           </div>
         )}
       </div>
@@ -448,6 +505,7 @@ function ContactMessages() {
             <div className="contact-message-details">
               <div>
                 <span>Name</span>
+
                 <strong>
                   {selectedMessage.name}
                 </strong>
@@ -455,6 +513,7 @@ function ContactMessages() {
 
               <div>
                 <span>Email</span>
+
                 <strong>
                   {selectedMessage.email}
                 </strong>
@@ -463,6 +522,7 @@ function ContactMessages() {
               {selectedMessage.phone && (
                 <div>
                   <span>Phone</span>
+
                   <strong>
                     {selectedMessage.phone}
                   </strong>
@@ -471,6 +531,7 @@ function ContactMessages() {
 
               <div>
                 <span>Received</span>
+
                 <strong>
                   {formatDate(
                     selectedMessage.created_at

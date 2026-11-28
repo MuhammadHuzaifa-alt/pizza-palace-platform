@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   useCallback,
@@ -269,8 +270,11 @@ export function CartProvider({
       !isAuthenticated ||
       !user
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setItems([]);
+
       setIsCartOpen(false);
+
       return;
     }
 

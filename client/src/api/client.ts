@@ -23,10 +23,16 @@ export async function apiRequest<T>(
 
   const headers = new Headers(customHeaders);
 
-  headers.set("Content-Type", "application/json");
+  headers.set(
+    "Content-Type",
+    "application/json"
+  );
 
   if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+    headers.set(
+      "Authorization",
+      `Bearer ${token}`
+    );
   }
 
   const response = await fetch(
@@ -37,11 +43,18 @@ export async function apiRequest<T>(
     },
   );
 
-  const contentType = response.headers.get("content-type");
+  const contentType =
+    response.headers.get(
+      "content-type"
+    );
 
-  let data: unknown = null;
+  let data: unknown;
 
-  if (contentType?.includes("application/json")) {
+  if (
+    contentType?.includes(
+      "application/json"
+    )
+  ) {
     data = await response.json();
   } else {
     data = await response.text();
@@ -52,7 +65,13 @@ export async function apiRequest<T>(
       typeof data === "object" &&
       data !== null &&
       "detail" in data
-        ? String((data as { detail: unknown }).detail)
+        ? String(
+            (
+              data as {
+                detail: unknown;
+              }
+            ).detail
+          )
         : "Something went wrong.",
     );
 

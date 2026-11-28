@@ -17,7 +17,12 @@ import {
 
 import type { FormEvent } from "react";
 
-import { adminRequest } from "../api/adminApi";
+import {
+  API_ORIGIN,
+  adminRequest,
+} from "../api/adminApi";
+
+import { useAdminAuth } from "../context/AdminAuthContext";
 
 import "../styles/menu.css";
 
@@ -79,12 +84,6 @@ interface CategoriesResponse {
   data?: MenuCategory[];
 }
 
-const ACCESS_TOKEN_KEY =
-  "pizza_palace_admin_access_token";
-
-const API_BASE_URL =
-  "http://127.0.0.1:8000";
-
 const emptyForm: MenuForm = {
   name: "",
   category: "",
@@ -95,19 +94,13 @@ const emptyForm: MenuForm = {
   status: "Available",
 };
 
-function getAdminAccessToken(): string {
-  return (
-    localStorage.getItem(
-      ACCESS_TOKEN_KEY
-    ) || ""
-  );
-}
-
 function formatPrice(price: number) {
   return `Rs. ${price.toLocaleString("en-PK")}`;
 }
 
-function normalizeImageUrl(image?: string | null): string {
+function normalizeImageUrl(
+  image?: string | null
+): string {
   if (!image) {
     return "";
   }
@@ -121,15 +114,16 @@ function normalizeImageUrl(image?: string | null): string {
   }
 
   if (image.startsWith("/media/")) {
-    return `${API_BASE_URL.replace("/api/admin", "")}${image}`;
+    return `${API_ORIGIN}${image}`;
   }
 
   if (image.startsWith("/")) {
-    return `${API_BASE_URL.replace("/api/admin", "")}/media${image}`;
+    return `${API_ORIGIN}/media${image}`;
   }
 
-  return `${API_BASE_URL.replace("/api/admin", "")}/media/${image}`;
+  return `${API_ORIGIN}/media/${image}`;
 }
+
 function getMenuItems(
   response:
     | MenuItemsResponse
@@ -197,6 +191,11 @@ function normalizeMenuItem(
 }
 
 function Menu() {
+  const {
+    isAuthenticated,
+    accessToken,
+  } = useAdminAuth();
+
   const [items, setItems] =
     useState<MenuItem[]>([]);
 
@@ -232,10 +231,10 @@ function Menu() {
 
   const loadMenu = useCallback(
     async () => {
-      const token =
-        getAdminAccessToken();
-
-      if (!token) {
+      if (
+        !accessToken ||
+        !isAuthenticated
+      ) {
         setIsLoading(false);
         setError(
           "Admin authentication is required."
@@ -258,7 +257,7 @@ function Menu() {
             "/menu/items/",
             {
               method: "GET",
-              token,
+              token: accessToken,
             }
           ),
 
@@ -269,7 +268,7 @@ function Menu() {
             "/menu/categories/",
             {
               method: "GET",
-              token,
+              token: accessToken,
             }
           ),
         ]);
@@ -303,12 +302,27 @@ function Menu() {
         setIsLoading(false);
       }
     },
-    []
+    [
+      accessToken,
+      isAuthenticated,
+    ]
   );
 
   useEffect(() => {
-    loadMenu();
-  }, [loadMenu]);
+    if (
+      !accessToken ||
+      !isAuthenticated
+    ) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+       loadMenu();
+  }, [
+    accessToken,
+    isAuthenticated,
+    loadMenu,
+  ]);
 
   const filteredItems = useMemo(() => {
     const query =
@@ -456,10 +470,10 @@ function Menu() {
   ) => {
     event.preventDefault();
 
-    const token =
-      getAdminAccessToken();
-
-    if (!token) {
+    if (
+      !accessToken ||
+      !isAuthenticated
+    ) {
       setError(
         "Admin authentication is required."
       );
@@ -539,7 +553,7 @@ function Menu() {
           `/menu/items/${editingItem.id}/`,
           {
             method: "PATCH",
-            token,
+            token: accessToken,
             body: formData,
           }
         );
@@ -548,7 +562,7 @@ function Menu() {
           "/menu/items/",
           {
             method: "POST",
-            token,
+            token: accessToken,
             body: formData,
           }
         );
@@ -580,10 +594,10 @@ function Menu() {
       return;
     }
 
-    const token =
-      getAdminAccessToken();
-
-    if (!token) {
+    if (
+      !accessToken ||
+      !isAuthenticated
+    ) {
       setError(
         "Admin authentication is required."
       );
@@ -598,7 +612,7 @@ function Menu() {
         `/menu/items/${item.id}/`,
         {
           method: "DELETE",
-          token,
+          token: accessToken,
         }
       );
 
@@ -625,10 +639,10 @@ function Menu() {
     async (
       item: MenuItem
     ) => {
-      const token =
-        getAdminAccessToken();
-
-      if (!token) {
+      if (
+        !accessToken ||
+        !isAuthenticated
+      ) {
         setError(
           "Admin authentication is required."
         );
@@ -648,7 +662,7 @@ function Menu() {
           `/menu/items/${item.id}/`,
           {
             method: "PATCH",
-            token,
+            token: accessToken,
             body: JSON.stringify({
               is_available:
                 nextStatus ===

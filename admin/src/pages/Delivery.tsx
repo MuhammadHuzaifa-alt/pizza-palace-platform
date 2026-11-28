@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { adminRequest } from "../api/adminApi";
-import "../styles/delivery.css";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
-const ACCESS_TOKEN_KEY = "pizza_palace_admin_access_token";
+import { adminRequest } from "../api/adminApi";
+import { useAdminAuth } from "../context/AdminAuthContext";
+import "../styles/delivery.css";
 
 type DeliveryStatus =
   | "ready"
@@ -105,10 +110,6 @@ const emptyRiderForm: RiderForm = {
   status: "Available",
 };
 
-function getAdminAccessToken(): string {
-  return localStorage.getItem(ACCESS_TOKEN_KEY) || "";
-}
-
 /* =========================================================
    Rider API mappings
 ========================================================= */
@@ -174,17 +175,24 @@ function statusToApi(
   }
 }
 
-function normalizeRider(rider: RiderApi): Rider {
+function normalizeRider(
+  rider: RiderApi
+): Rider {
   return {
     id: rider.id,
     name: rider.name,
     phone: rider.phone,
-    vehicle: vehicleFromApi(rider.vehicle),
-    vehicleNumber: rider.vehicle_number || "",
+    vehicle: vehicleFromApi(
+      rider.vehicle
+    ),
+    vehicleNumber:
+      rider.vehicle_number || "",
     status: statusFromApi(rider.status),
     is_active: rider.is_active,
     deliveries: rider.deliveries || 0,
-    joinedDate: rider.joined_date || rider.created_at,
+    joinedDate:
+      rider.joined_date ||
+      rider.created_at,
   };
 }
 
@@ -192,7 +200,9 @@ function normalizeRider(rider: RiderApi): Rider {
    Delivery helpers
 ========================================================= */
 
-function formatStatus(status: DeliveryStatus): string {
+function formatStatus(
+  status: DeliveryStatus
+): string {
   switch (status) {
     case "ready":
       return "Ready";
@@ -208,7 +218,9 @@ function formatStatus(status: DeliveryStatus): string {
   }
 }
 
-function getStatusClass(status: DeliveryStatus): string {
+function getStatusClass(
+  status: DeliveryStatus
+): string {
   switch (status) {
     case "ready":
       return "status-ready";
@@ -224,33 +236,49 @@ function getStatusClass(status: DeliveryStatus): string {
   }
 }
 
-function formatCurrency(value: number): string {
-  return `Rs ${Number(value || 0).toLocaleString()}`;
+function formatCurrency(
+  value: number
+): string {
+  return `Rs ${Number(
+    value || 0
+  ).toLocaleString()}`;
 }
 
-function formatDate(date: string): string {
+function formatDate(
+  date: string
+): string {
   if (!date) {
     return "-";
   }
 
-  return new Date(date).toLocaleString("en-PK", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return new Date(date).toLocaleString(
+    "en-PK",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }
+  );
 }
 
-function getDeliveryAddress(order: DeliveryOrder): string {
+function getDeliveryAddress(
+  order: DeliveryOrder
+): string {
   const parts = [
     order.delivery_address,
     order.delivery_area,
     order.delivery_city,
   ].filter(Boolean);
 
-  return parts.join(", ") || "No delivery address";
+  return (
+    parts.join(", ") ||
+    "No delivery address"
+  );
 }
 
 function getDeliveryResponseData(
-  response: DeliveryResponse | DeliveryOrder[]
+  response:
+    | DeliveryResponse
+    | DeliveryOrder[]
 ): DeliveryOrder[] {
   if (Array.isArray(response)) {
     return response;
@@ -260,7 +288,9 @@ function getDeliveryResponseData(
 }
 
 function getRiderResponseData(
-  response: RiderApiResponse | RiderApi[]
+  response:
+    | RiderApiResponse
+    | RiderApi[]
 ): RiderApi[] {
   if (Array.isArray(response)) {
     return response;
@@ -270,434 +300,564 @@ function getRiderResponseData(
 }
 
 export default function Delivery() {
-  const [activeTab, setActiveTab] = useState<
-    "deliveries" | "riders"
-  >("deliveries");
+  const {
+    isAuthenticated,
+    accessToken,
+  } = useAdminAuth();
 
-  const [deliveries, setDeliveries] = useState<
-    DeliveryOrder[]
-  >([]);
+  const [activeTab, setActiveTab] =
+    useState<
+      "deliveries" | "riders"
+    >("deliveries");
 
-  const [riders, setRiders] = useState<Rider[]>([]);
+  const [deliveries, setDeliveries] =
+    useState<DeliveryOrder[]>([]);
 
-  const [loading, setLoading] = useState(true);
-  const [ridersLoading, setRidersLoading] = useState(false);
+  const [riders, setRiders] =
+    useState<Rider[]>([]);
 
-  const [updatingOrderId, setUpdatingOrderId] =
-    useState<number | null>(null);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [assigningRiderOrderId, setAssigningRiderOrderId] =
-    useState<number | null>(null);
-
-  const [error, setError] = useState("");
-  const [riderError, setRiderError] = useState("");
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | DeliveryStatus
-  >("all");
-
-  const [showRiderModal, setShowRiderModal] =
+  const [ridersLoading, setRidersLoading] =
     useState(false);
 
-  const [showRiderDetails, setShowRiderDetails] =
-    useState(false);
+  const [
+    updatingOrderId,
+    setUpdatingOrderId,
+  ] = useState<number | null>(null);
 
-  const [editingRider, setEditingRider] =
-    useState<Rider | null>(null);
+  const [
+    assigningRiderOrderId,
+    setAssigningRiderOrderId,
+  ] = useState<number | null>(null);
 
-  const [selectedRider, setSelectedRider] =
-    useState<Rider | null>(null);
+  const [error, setError] =
+    useState("");
+
+  const [riderError, setRiderError] =
+    useState("");
+
+  const [searchTerm, setSearchTerm] =
+    useState("");
+
+  const [statusFilter, setStatusFilter] =
+    useState<
+      "all" | DeliveryStatus
+    >("all");
+
+  const [
+    showRiderModal,
+    setShowRiderModal,
+  ] = useState(false);
+
+  const [
+    showRiderDetails,
+    setShowRiderDetails,
+  ] = useState(false);
+
+  const [
+    editingRider,
+    setEditingRider,
+  ] = useState<Rider | null>(null);
+
+  const [
+    selectedRider,
+    setSelectedRider,
+  ] = useState<Rider | null>(null);
 
   const [riderForm, setRiderForm] =
-    useState<RiderForm>(emptyRiderForm);
+    useState<RiderForm>(
+      emptyRiderForm
+    );
 
   /* =========================================================
      DELIVERY API
   ========================================================= */
 
-  async function fetchDeliveries() {
-    const token = getAdminAccessToken();
-
-    if (!token) {
-      setError("Admin authentication token is missing.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError("");
-
-      const queryParams = new URLSearchParams();
-
-      if (statusFilter !== "all") {
-        queryParams.set("status", statusFilter);
+  const fetchDeliveries =
+    useCallback(async () => {
+      if (
+        !accessToken ||
+        !isAuthenticated
+      ) {
+        return;
       }
 
-      if (searchTerm.trim()) {
-        queryParams.set(
-          "search",
-          searchTerm.trim()
+      try {
+        setLoading(true);
+        setError("");
+
+        const queryParams =
+          new URLSearchParams();
+
+        if (statusFilter !== "all") {
+          queryParams.set(
+            "status",
+            statusFilter
+          );
+        }
+
+        if (searchTerm.trim()) {
+          queryParams.set(
+            "search",
+            searchTerm.trim()
+          );
+        }
+
+        const query =
+          queryParams.toString();
+
+        const response =
+          await adminRequest<
+            DeliveryResponse |
+              DeliveryOrder[]
+          >(
+            `/delivery/${
+              query ? `?${query}` : ""
+            }`,
+            {
+              method: "GET",
+              token: accessToken,
+            }
+          );
+
+        setDeliveries(
+          getDeliveryResponseData(
+            response
+          )
         );
+      } catch (err) {
+        console.error(
+          "Failed to fetch delivery orders:",
+          err
+        );
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load delivery orders."
+        );
+      } finally {
+        setLoading(false);
       }
-
-      const query = queryParams.toString();
-
-      const response = await adminRequest<
-        DeliveryResponse | DeliveryOrder[]
-      >(
-        `/delivery/${query ? `?${query}` : ""}`,
-        {
-          method: "GET",
-          token,
-        }
-      );
-
-      setDeliveries(
-        getDeliveryResponseData(response)
-      );
-    } catch (err) {
-      console.error(
-        "Failed to fetch delivery orders:",
-        err
-      );
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load delivery orders."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function updateDeliveryStatus(
-    orderId: number,
-    status: DeliveryStatus
-  ) {
-    const token = getAdminAccessToken();
-
-    if (!token) {
-      setError(
-        "Admin authentication token is missing."
-      );
-      return;
-    }
-
-    try {
-      setUpdatingOrderId(orderId);
-      setError("");
-
-      await adminRequest(
-        `/delivery/${orderId}/`,
-        {
-          method: "PATCH",
-          token,
-          body: JSON.stringify({
-            status,
-          }),
-        }
-      );
-
-      await fetchDeliveries();
-      await fetchRiders();
-    } catch (err) {
-      console.error(
-        "Failed to update delivery status:",
-        err
-      );
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to update delivery status."
-      );
-    } finally {
-      setUpdatingOrderId(null);
-    }
-  }
-
-  /* =========================================================
-     RIDER ASSIGNMENT
-  ========================================================= */
-
-  async function assignRider(
-    orderId: number,
-    riderId: number | null
-  ) {
-    const token = getAdminAccessToken();
-
-    if (!token) {
-      setError(
-        "Admin authentication token is missing."
-      );
-      return;
-    }
-
-    try {
-      setAssigningRiderOrderId(orderId);
-      setError("");
-
-      await adminRequest(
-        `/delivery/${orderId}/`,
-        {
-          method: "PATCH",
-          token,
-          body: JSON.stringify({
-            rider: riderId,
-          }),
-        }
-      );
-
-      await fetchDeliveries();
-      await fetchRiders();
-    } catch (err) {
-      console.error(
-        "Failed to assign rider:",
-        err
-      );
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to assign rider."
-      );
-    } finally {
-      setAssigningRiderOrderId(null);
-    }
-  }
+    }, [
+      accessToken,
+      isAuthenticated,
+      searchTerm,
+      statusFilter,
+    ]);
 
   /* =========================================================
      RIDER API
   ========================================================= */
 
-  async function fetchRiders() {
-    const token = getAdminAccessToken();
-
-    if (!token) {
-      setRiderError(
-        "Admin authentication token is missing."
-      );
-      return;
-    }
-
-    try {
-      setRidersLoading(true);
-      setRiderError("");
-
-      const response = await adminRequest<
-        RiderApiResponse | RiderApi[]
-      >("/delivery/riders/", {
-        method: "GET",
-        token,
-      });
-
-      const riderData =
-        getRiderResponseData(response);
-
-      setRiders(
-        riderData.map(normalizeRider)
-      );
-    } catch (err) {
-      console.error(
-        "Failed to fetch riders:",
-        err
-      );
-
-      setRiderError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load riders."
-      );
-    } finally {
-      setRidersLoading(false);
-    }
-  }
-
-  async function saveRider() {
-    const token = getAdminAccessToken();
-
-    if (!token) {
-      setRiderError(
-        "Admin authentication token is missing."
-      );
-      return;
-    }
-
-    if (!riderForm.name.trim()) {
-      setRiderError("Rider name is required.");
-      return;
-    }
-
-    if (!riderForm.phone.trim()) {
-      setRiderError("Rider phone is required.");
-      return;
-    }
-
-    try {
-      setRiderError("");
-
-      const payload = {
-        name: riderForm.name.trim(),
-        phone: riderForm.phone.trim(),
-        vehicle: vehicleToApi(
-          riderForm.vehicle
-        ),
-        vehicle_number:
-          riderForm.vehicleNumber.trim(),
-        status: statusToApi(
-          riderForm.status
-        ),
-        is_active: true,
-      };
-
-      if (editingRider) {
-        await adminRequest(
-          `/delivery/riders/${editingRider.id}/`,
-          {
-            method: "PATCH",
-            token,
-            body: JSON.stringify(payload),
-          }
-        );
-      } else {
-        await adminRequest(
-          "/delivery/riders/",
-          {
-            method: "POST",
-            token,
-            body: JSON.stringify(payload),
-          }
-        );
+  const fetchRiders =
+    useCallback(async () => {
+      if (
+        !accessToken ||
+        !isAuthenticated
+      ) {
+        return;
       }
 
-      setShowRiderModal(false);
-      setEditingRider(null);
-      setRiderForm(emptyRiderForm);
+      try {
+        setRidersLoading(true);
+        setRiderError("");
 
-      await fetchRiders();
-    } catch (err) {
-      console.error(
-        "Failed to save rider:",
-        err
-      );
+        const response =
+          await adminRequest<
+            RiderApiResponse |
+              RiderApi[]
+          >(
+            "/delivery/riders/",
+            {
+              method: "GET",
+              token: accessToken,
+            }
+          );
 
-      setRiderError(
-        err instanceof Error
-          ? err.message
-          : "Failed to save rider."
-      );
-    }
-  }
+        const riderData =
+          getRiderResponseData(
+            response
+          );
 
-  async function deleteRider(
-    riderId: number
-  ) {
-    const token = getAdminAccessToken();
+        setRiders(
+          riderData.map(
+            normalizeRider
+          )
+        );
+      } catch (err) {
+        console.error(
+          "Failed to fetch riders:",
+          err
+        );
 
-    if (!token) {
-      setRiderError(
-        "Admin authentication token is missing."
-      );
-      return;
-    }
+        setRiderError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load riders."
+        );
+      } finally {
+        setRidersLoading(false);
+      }
+    }, [
+      accessToken,
+      isAuthenticated,
+    ]);
 
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this rider?"
+  /* =========================================================
+     DELIVERY STATUS
+  ========================================================= */
+
+  const updateDeliveryStatus =
+    useCallback(
+      async (
+        orderId: number,
+        status: DeliveryStatus
+      ) => {
+        if (
+          !accessToken ||
+          !isAuthenticated
+        ) {
+          setError(
+            "Admin authentication token is missing."
+          );
+          return;
+        }
+
+        try {
+          setUpdatingOrderId(
+            orderId
+          );
+          setError("");
+
+          await adminRequest(
+            `/delivery/${orderId}/`,
+            {
+              method: "PATCH",
+              token: accessToken,
+              body: JSON.stringify({
+                status,
+              }),
+            }
+          );
+
+          await fetchDeliveries();
+          await fetchRiders();
+        } catch (err) {
+          console.error(
+            "Failed to update delivery status:",
+            err
+          );
+
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to update delivery status."
+          );
+        } finally {
+          setUpdatingOrderId(null);
+        }
+      },
+      [
+        accessToken,
+        isAuthenticated,
+        fetchDeliveries,
+        fetchRiders,
+      ]
     );
 
-    if (!confirmed) {
-      return;
-    }
+  /* =========================================================
+     RIDER ASSIGNMENT
+  ========================================================= */
 
-    try {
-      setRiderError("");
-
-      await adminRequest(
-        `/delivery/riders/${riderId}/`,
-        {
-          method: "DELETE",
-          token,
+  const assignRider =
+    useCallback(
+      async (
+        orderId: number,
+        riderId: number | null
+      ) => {
+        if (
+          !accessToken ||
+          !isAuthenticated
+        ) {
+          setError(
+            "Admin authentication token is missing."
+          );
+          return;
         }
-      );
 
+        try {
+          setAssigningRiderOrderId(
+            orderId
+          );
+          setError("");
+
+          await adminRequest(
+            `/delivery/${orderId}/`,
+            {
+              method: "PATCH",
+              token: accessToken,
+              body: JSON.stringify({
+                rider: riderId,
+              }),
+            }
+          );
+
+          await fetchDeliveries();
+          await fetchRiders();
+        } catch (err) {
+          console.error(
+            "Failed to assign rider:",
+            err
+          );
+
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to assign rider."
+          );
+        } finally {
+          setAssigningRiderOrderId(
+            null
+          );
+        }
+      },
+      [
+        accessToken,
+        isAuthenticated,
+        fetchDeliveries,
+        fetchRiders,
+      ]
+    );
+
+  /* =========================================================
+     SAVE RIDER
+  ========================================================= */
+
+  const saveRider =
+    useCallback(async () => {
       if (
-        selectedRider &&
-        selectedRider.id === riderId
+        !accessToken ||
+        !isAuthenticated
       ) {
-        setSelectedRider(null);
-        setShowRiderDetails(false);
+        setRiderError(
+          "Admin authentication token is missing."
+        );
+        return;
       }
 
-      await fetchRiders();
-      await fetchDeliveries();
-    } catch (err) {
-      console.error(
-        "Failed to delete rider:",
-        err
-      );
+      if (!riderForm.name.trim()) {
+        setRiderError(
+          "Rider name is required."
+        );
+        return;
+      }
 
-      setRiderError(
-        err instanceof Error
-          ? err.message
-          : "Failed to delete rider."
-      );
-    }
-  }
+      if (!riderForm.phone.trim()) {
+        setRiderError(
+          "Rider phone is required."
+        );
+        return;
+      }
+
+      try {
+        setRiderError("");
+
+        const payload = {
+          name: riderForm.name.trim(),
+          phone: riderForm.phone.trim(),
+          vehicle: vehicleToApi(
+            riderForm.vehicle
+          ),
+          vehicle_number:
+            riderForm.vehicleNumber.trim(),
+          status: statusToApi(
+            riderForm.status
+          ),
+          is_active: true,
+        };
+
+        if (editingRider) {
+          await adminRequest(
+            `/delivery/riders/${editingRider.id}/`,
+            {
+              method: "PATCH",
+              token: accessToken,
+              body: JSON.stringify(
+                payload
+              ),
+            }
+          );
+        } else {
+          await adminRequest(
+            "/delivery/riders/",
+            {
+              method: "POST",
+              token: accessToken,
+              body: JSON.stringify(
+                payload
+              ),
+            }
+          );
+        }
+
+        setShowRiderModal(false);
+        setEditingRider(null);
+        setRiderForm(
+          emptyRiderForm
+        );
+
+        await fetchRiders();
+      } catch (err) {
+        console.error(
+          "Failed to save rider:",
+          err
+        );
+
+        setRiderError(
+          err instanceof Error
+            ? err.message
+            : "Failed to save rider."
+        );
+      }
+    }, [
+      accessToken,
+      isAuthenticated,
+      riderForm,
+      editingRider,
+      fetchRiders,
+    ]);
+
+  /* =========================================================
+     DELETE RIDER
+  ========================================================= */
+
+  const deleteRider =
+    useCallback(
+      async (riderId: number) => {
+        if (
+          !accessToken ||
+          !isAuthenticated
+        ) {
+          setRiderError(
+            "Admin authentication token is missing."
+          );
+          return;
+        }
+
+        const confirmed =
+          window.confirm(
+            "Are you sure you want to delete this rider?"
+          );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          setRiderError("");
+
+          await adminRequest(
+            `/delivery/riders/${riderId}/`,
+            {
+              method: "DELETE",
+              token: accessToken,
+            }
+          );
+
+          if (
+            selectedRider &&
+            selectedRider.id ===
+              riderId
+          ) {
+            setSelectedRider(null);
+            setShowRiderDetails(
+              false
+            );
+          }
+
+          await fetchRiders();
+          await fetchDeliveries();
+        } catch (err) {
+          console.error(
+            "Failed to delete rider:",
+            err
+          );
+
+          setRiderError(
+            err instanceof Error
+              ? err.message
+              : "Failed to delete rider."
+          );
+        }
+      },
+      [
+        accessToken,
+        isAuthenticated,
+        selectedRider,
+        fetchRiders,
+        fetchDeliveries,
+      ]
+    );
 
   /* =========================================================
      EFFECTS
   ========================================================= */
 
   useEffect(() => {
-    fetchDeliveries();
-    fetchRiders();
-  }, [statusFilter]);
+    if (
+      !accessToken ||
+      !isAuthenticated
+    ) {
+      return;
+    }
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      fetchDeliveries();
-    }, 350);
+    const timer =
+      window.setTimeout(() => {
+        void fetchDeliveries();
+      }, 350);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [searchTerm]);
-
-  useEffect(() => {
-    if (activeTab === "riders") {
-      fetchRiders();
-    }
-  }, [activeTab]);
+  }, [
+    searchTerm,
+    accessToken,
+    isAuthenticated,
+    fetchDeliveries,
+  ]);
 
   /* =========================================================
      DELIVERY STATS
   ========================================================= */
 
-  const deliveryStats = useMemo(() => {
-    return {
-      total: deliveries.length,
+  const deliveryStats =
+    useMemo(() => {
+      return {
+        total: deliveries.length,
 
-      ready: deliveries.filter(
-        (delivery) =>
-          delivery.status === "ready"
-      ).length,
+        ready: deliveries.filter(
+          (delivery) =>
+            delivery.status ===
+            "ready"
+        ).length,
 
-      outForDelivery: deliveries.filter(
-        (delivery) =>
-          delivery.status ===
-          "out_for_delivery"
-      ).length,
+        outForDelivery:
+          deliveries.filter(
+            (delivery) =>
+              delivery.status ===
+              "out_for_delivery"
+          ).length,
 
-      delivered: deliveries.filter(
-        (delivery) =>
-          delivery.status === "delivered"
-      ).length,
-    };
-  }, [deliveries]);
+        delivered: deliveries.filter(
+          (delivery) =>
+            delivery.status ===
+            "delivered"
+        ).length,
+      };
+    }, [deliveries]);
 
   /* =========================================================
      RIDER MODALS
@@ -706,7 +866,9 @@ export default function Delivery() {
   function openAddRiderModal() {
     setEditingRider(null);
     setRiderError("");
-    setRiderForm(emptyRiderForm);
+    setRiderForm(
+      emptyRiderForm
+    );
     setShowRiderModal(true);
   }
 
@@ -714,7 +876,6 @@ export default function Delivery() {
     rider: Rider
   ) {
     setEditingRider(rider);
-
     setRiderError("");
 
     setRiderForm({
@@ -757,20 +918,23 @@ export default function Delivery() {
     <div className="delivery-page">
       <div className="delivery-header">
         <div>
-          <h1>Delivery Management</h1>
+          <h1>
+            Delivery Management
+          </h1>
 
           <p>
-            Manage delivery orders and riders
-            from one place.
+            Manage delivery orders and
+            riders from one place.
           </p>
         </div>
 
-        {activeTab === "deliveries" && (
+        {activeTab ===
+          "deliveries" && (
           <button
             className="delivery-refresh-btn"
             onClick={() => {
-              fetchDeliveries();
-              fetchRiders();
+              void fetchDeliveries();
+              void fetchRiders();
             }}
             disabled={loading}
           >
@@ -784,8 +948,8 @@ export default function Delivery() {
           <button
             className="delivery-refresh-btn"
             onClick={() => {
-              fetchRiders();
-              fetchDeliveries();
+              void fetchRiders();
+              void fetchDeliveries();
             }}
             disabled={ridersLoading}
           >
@@ -799,12 +963,15 @@ export default function Delivery() {
       <div className="delivery-tabs">
         <button
           className={
-            activeTab === "deliveries"
+            activeTab ===
+            "deliveries"
               ? "delivery-tab active"
               : "delivery-tab"
           }
           onClick={() =>
-            setActiveTab("deliveries")
+            setActiveTab(
+              "deliveries"
+            )
           }
         >
           Deliveries
@@ -816,9 +983,16 @@ export default function Delivery() {
               ? "delivery-tab active"
               : "delivery-tab"
           }
-          onClick={() =>
-            setActiveTab("riders")
-          }
+          onClick={() => {
+            setActiveTab("riders");
+
+            if (
+              accessToken &&
+              isAuthenticated
+            ) {
+              void fetchRiders();
+            }
+          }}
         >
           Riders
         </button>
@@ -832,7 +1006,10 @@ export default function Delivery() {
         <>
           <div className="delivery-stats">
             <div className="delivery-stat-card">
-              <span>Total Deliveries</span>
+              <span>
+                Total Deliveries
+              </span>
+
               <strong>
                 {deliveryStats.total}
               </strong>
@@ -840,13 +1017,17 @@ export default function Delivery() {
 
             <div className="delivery-stat-card">
               <span>Ready</span>
+
               <strong>
                 {deliveryStats.ready}
               </strong>
             </div>
 
             <div className="delivery-stat-card">
-              <span>Out for Delivery</span>
+              <span>
+                Out for Delivery
+              </span>
+
               <strong>
                 {
                   deliveryStats.outForDelivery
@@ -856,6 +1037,7 @@ export default function Delivery() {
 
             <div className="delivery-stat-card">
               <span>Delivered</span>
+
               <strong>
                 {deliveryStats.delivered}
               </strong>
@@ -1079,7 +1261,7 @@ export default function Delivery() {
                                     event.target
                                       .value;
 
-                                  assignRider(
+                                  void assignRider(
                                     order.id,
                                     value
                                       ? Number(
@@ -1170,7 +1352,7 @@ export default function Delivery() {
                                     !order.rider
                                   }
                                   onClick={() =>
-                                    updateDeliveryStatus(
+                                    void updateDeliveryStatus(
                                       order.id,
                                       "out_for_delivery"
                                     )
@@ -1199,7 +1381,7 @@ export default function Delivery() {
                                     order.id
                                   }
                                   onClick={() =>
-                                    updateDeliveryStatus(
+                                    void updateDeliveryStatus(
                                       order.id,
                                       "delivered"
                                     )
@@ -1239,17 +1421,21 @@ export default function Delivery() {
         <>
           <div className="delivery-riders-header">
             <div>
-              <h2>Delivery Riders</h2>
+              <h2>
+                Delivery Riders
+              </h2>
 
               <p>
-                Manage Pizza Palace delivery
-                riders.
+                Manage Pizza Palace
+                delivery riders.
               </p>
             </div>
 
             <button
               className="delivery-add-rider-btn"
-              onClick={openAddRiderModal}
+              onClick={
+                openAddRiderModal
+              }
             >
               + Add Rider
             </button>
@@ -1285,7 +1471,8 @@ export default function Delivery() {
                       Loading riders...
                     </td>
                   </tr>
-                ) : riders.length === 0 ? (
+                ) : riders.length ===
+                  0 ? (
                   <tr>
                     <td
                       colSpan={7}
@@ -1372,7 +1559,7 @@ export default function Delivery() {
                           <button
                             className="delivery-action-btn danger"
                             onClick={() =>
-                              deleteRider(
+                              void deleteRider(
                                 rider.id
                               )
                             }
@@ -1428,7 +1615,8 @@ export default function Delivery() {
               <div
                 className="delivery-error"
                 style={{
-                  margin: "16px 22px 0",
+                  margin:
+                    "16px 22px 0",
                 }}
               >
                 {riderError}
@@ -1564,7 +1752,9 @@ export default function Delivery() {
 
               <button
                 className="delivery-action-btn primary"
-                onClick={saveRider}
+                onClick={() =>
+                  void saveRider()
+                }
               >
                 {editingRider
                   ? "Update Rider"
@@ -1613,6 +1803,7 @@ export default function Delivery() {
               <div className="rider-details">
                 <div>
                   <span>Name</span>
+
                   <strong>
                     {selectedRider.name}
                   </strong>
@@ -1620,6 +1811,7 @@ export default function Delivery() {
 
                 <div>
                   <span>Phone</span>
+
                   <strong>
                     {selectedRider.phone}
                   </strong>
@@ -1627,8 +1819,10 @@ export default function Delivery() {
 
                 <div>
                   <span>Vehicle</span>
+
                   <strong>
-                    {selectedRider.vehicle} (
+                    {selectedRider.vehicle}{" "}
+                    (
                     {selectedRider.vehicleNumber ||
                       "N/A"}
                     )
@@ -1637,6 +1831,7 @@ export default function Delivery() {
 
                 <div>
                   <span>Status</span>
+
                   <strong>
                     {selectedRider.status}
                   </strong>
@@ -1646,13 +1841,17 @@ export default function Delivery() {
                   <span>
                     Total Deliveries
                   </span>
+
                   <strong>
                     {selectedRider.deliveries}
                   </strong>
                 </div>
 
                 <div>
-                  <span>Joined Date</span>
+                  <span>
+                    Joined Date
+                  </span>
+
                   <strong>
                     {formatDate(
                       selectedRider.joinedDate

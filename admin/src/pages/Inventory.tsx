@@ -17,6 +17,7 @@ import {
 } from "react";
 
 import { adminRequest } from "../api/adminApi";
+import { useAdminAuth } from "../context/AdminAuthContext";
 
 import "../styles/inventory.css";
 
@@ -70,9 +71,6 @@ interface InventoryForm {
   minimumStock: string;
   isActive: boolean;
 }
-
-const ACCESS_TOKEN_KEY =
-  "pizza_palace_admin_access_token";
 
 function getStockStatus(
   stock: number,
@@ -133,6 +131,9 @@ function mapInventory(
 }
 
 function Inventory() {
+  const { accessToken } =
+    useAdminAuth();
+
   const [inventory, setInventory] =
     useState<InventoryItem[]>([]);
 
@@ -186,17 +187,9 @@ function Inventory() {
       isActive: true,
     });
 
-  const token =
-    localStorage.getItem(
-      ACCESS_TOKEN_KEY
-    ) || "";
-
   const loadInventory = useCallback(
     async () => {
-      if (!token) {
-        setError(
-          "Admin authentication token was not found."
-        );
+      if (!accessToken) {
         setIsLoading(false);
         return;
       }
@@ -209,7 +202,8 @@ function Inventory() {
           await adminRequest<InventoryApi[]>(
             "/inventory/",
             {
-              token,
+              method: "GET",
+              token: accessToken,
             }
           );
 
@@ -231,24 +225,26 @@ function Inventory() {
         setIsLoading(false);
       }
     },
-    [token]
+    [accessToken]
   );
 
   const loadMenuItems = useCallback(
     async () => {
-      if (!token) {
+      if (!accessToken) {
         setIsLoadingMenu(false);
         return;
       }
 
       setIsLoadingMenu(true);
+      setFormError("");
 
       try {
         const response =
           await adminRequest<MenuItemApi[]>(
             "/menu/items/",
             {
-              token,
+              method: "GET",
+              token: accessToken,
             }
           );
 
@@ -268,13 +264,20 @@ function Inventory() {
         setIsLoadingMenu(false);
       }
     },
-    [token]
+    [accessToken]
   );
 
   useEffect(() => {
-    void loadInventory();
-    void loadMenuItems();
+    if (!accessToken) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+     void loadInventory();
+
+     void loadMenuItems();
   }, [
+    accessToken,
     loadInventory,
     loadMenuItems,
   ]);
@@ -431,9 +434,9 @@ function Inventory() {
   ) => {
     event.preventDefault();
 
-    if (!token) {
+    if (!accessToken) {
       setFormError(
-        "Admin authentication token was not found."
+        "Admin authentication token is not available."
       );
       return;
     }
@@ -501,8 +504,8 @@ function Inventory() {
           await adminRequest<InventoryApi>(
             "/inventory/",
             {
-              token,
               method: "POST",
+              token: accessToken,
               body: JSON.stringify(
                 payload
               ),
@@ -522,8 +525,8 @@ function Inventory() {
           await adminRequest<InventoryApi>(
             `/inventory/${selectedItem.id}/`,
             {
-              token,
               method: "PATCH",
+              token: accessToken,
               body: JSON.stringify({
                 stock_quantity:
                   stock,
@@ -573,9 +576,9 @@ function Inventory() {
       item: InventoryItem,
       amount: number
     ) => {
-      if (!token) {
+      if (!accessToken) {
         setError(
-          "Admin authentication token was not found."
+          "Admin authentication token is not available."
         );
         return;
       }
@@ -588,8 +591,8 @@ function Inventory() {
           }>(
             `/inventory/${item.id}/adjust/`,
             {
-              token,
               method: "POST",
+              token: accessToken,
               body: JSON.stringify({
                 quantity: amount,
               }),
@@ -628,7 +631,14 @@ function Inventory() {
     };
 
   const handleDelete = async () => {
-    if (!selectedItem || !token) {
+    if (!selectedItem) {
+      return;
+    }
+
+    if (!accessToken) {
+      setFormError(
+        "Admin authentication token is not available."
+      );
       return;
     }
 
@@ -648,8 +658,8 @@ function Inventory() {
       await adminRequest(
         `/inventory/${selectedItem.id}/`,
         {
-          token,
           method: "DELETE",
+          token: accessToken,
         }
       );
 

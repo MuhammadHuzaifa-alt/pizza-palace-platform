@@ -18,6 +18,7 @@ import {
 } from "react";
 
 import { adminRequest } from "../api/adminApi";
+import { useAdminAuth } from "../context/AdminAuthContext";
 
 import "../styles/reports.css";
 
@@ -89,21 +90,20 @@ type ReportsApiResponse = {
   category_performance: CategoryPerformance[];
 };
 
-type ReportingPeriod = "7" | "30" | "90" | "365";
+type ReportingPeriod =
+  | "7"
+  | "30"
+  | "90"
+  | "365";
 
-const ACCESS_TOKEN_KEY =
-  "pizza_palace_admin_access_token";
-
-function getAdminAccessToken(): string {
-  return (
-    localStorage.getItem(ACCESS_TOKEN_KEY) || ""
-  );
-}
-
-function formatCurrency(value: string | number): string {
+function formatCurrency(
+  value: string | number
+): string {
   const amount = Number(value) || 0;
 
-  return `Rs. ${Math.round(amount).toLocaleString()}`;
+  return `Rs. ${Math.round(
+    amount
+  ).toLocaleString()}`;
 }
 
 function formatCompactCurrency(
@@ -112,11 +112,15 @@ function formatCompactCurrency(
   const amount = Number(value) || 0;
 
   if (amount >= 1000000) {
-    return `Rs. ${(amount / 1000000).toFixed(1)}M`;
+    return `Rs. ${(amount / 1000000).toFixed(
+      1
+    )}M`;
   }
 
   if (amount >= 1000) {
-    return `Rs. ${(amount / 1000).toFixed(1)}k`;
+    return `Rs. ${(amount / 1000).toFixed(
+      1
+    )}k`;
   }
 
   return formatCurrency(amount);
@@ -141,16 +145,23 @@ function formatPaymentMethod(
   );
 }
 
-function formatDateLabel(date: string): string {
-  const parsed = new Date(`${date}T00:00:00`);
+function formatDateLabel(
+  date: string
+): string {
+  const parsed = new Date(
+    `${date}T00:00:00`
+  );
 
   if (Number.isNaN(parsed.getTime())) {
     return date;
   }
 
-  return parsed.toLocaleDateString("en-US", {
-    weekday: "short",
-  });
+  return parsed.toLocaleDateString(
+    "en-US",
+    {
+      weekday: "short",
+    }
+  );
 }
 
 function getDateRange(
@@ -172,9 +183,13 @@ function getDateRange(
           ? 89
           : 364;
 
-  start.setDate(start.getDate() - days);
+  start.setDate(
+    start.getDate() - days
+  );
 
-  const toApiDate = (date: Date) =>
+  const toApiDate = (
+    date: Date
+  ) =>
     `${date.getFullYear()}-${String(
       date.getMonth() + 1
     ).padStart(2, "0")}-${String(
@@ -188,11 +203,16 @@ function getDateRange(
 }
 
 function Reports() {
+  const { accessToken } =
+    useAdminAuth();
+
   const [period, setPeriod] =
     useState<ReportingPeriod>("7");
 
   const [report, setReport] =
-    useState<ReportsApiResponse | null>(null);
+    useState<ReportsApiResponse | null>(
+      null
+    );
 
   const [isLoading, setIsLoading] =
     useState(true);
@@ -200,59 +220,72 @@ function Reports() {
   const [error, setError] =
     useState("");
 
-  const loadReports = useCallback(async () => {
-    const token = getAdminAccessToken();
+  const loadReports =
+    useCallback(async () => {
+      if (!accessToken) {
+        setReport(null);
+        setError(
+          "Admin authentication token was not found."
+        );
+        setIsLoading(false);
+        return;
+      }
 
-    if (!token) {
-      setError(
-        "Admin authentication token was not found."
-      );
-      setIsLoading(false);
+      setIsLoading(true);
+      setError("");
+
+      try {
+        const range =
+          getDateRange(period);
+
+        const params =
+          new URLSearchParams({
+            start_date:
+              range.start_date,
+            end_date:
+              range.end_date,
+          });
+
+        const response =
+          await adminRequest<ReportsApiResponse>(
+            `/reports/?${params.toString()}`,
+            {
+              method: "GET",
+              token: accessToken,
+            }
+          );
+
+        setReport(response);
+      } catch (requestError) {
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load reports."
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }, [accessToken, period]);
+
+  useEffect(() => {
+    if (!accessToken) {
       return;
     }
 
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const range = getDateRange(period);
-
-      const params = new URLSearchParams({
-        start_date: range.start_date,
-        end_date: range.end_date,
-      });
-
-      const response =
-        await adminRequest<ReportsApiResponse>(
-          `/reports/?${params.toString()}`,
-          {
-            method: "GET",
-            token,
-          }
-        );
-
-      setReport(response);
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Unable to load reports."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [period]);
-
-  useEffect(() => {
-    void loadReports();
-  }, [loadReports]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+     void loadReports();
+  }, [
+    accessToken,
+    loadReports,
+  ]);
 
   const summary = report?.summary;
 
   const paidFinancial = useMemo(
     () =>
       report?.payment_financial_summary.find(
-        (item) => item.status === "paid"
+        (item) =>
+          item.status === "paid"
       ),
     [report]
   );
@@ -260,7 +293,8 @@ function Reports() {
   const pendingFinancial = useMemo(
     () =>
       report?.payment_financial_summary.find(
-        (item) => item.status === "pending"
+        (item) =>
+          item.status === "pending"
       ),
     [report]
   );
@@ -268,7 +302,8 @@ function Reports() {
   const refundedFinancial = useMemo(
     () =>
       report?.payment_financial_summary.find(
-        (item) => item.status === "refunded"
+        (item) =>
+          item.status === "refunded"
       ),
     [report]
   );
@@ -283,36 +318,48 @@ function Reports() {
     refundedFinancial?.orders || 0;
 
   const totalRevenue =
-    Number(summary?.total_revenue) || 0;
+    Number(
+      summary?.total_revenue
+    ) || 0;
 
   const averageOrderValue =
-    Number(summary?.average_order_value) || 0;
+    Number(
+      summary?.average_order_value
+    ) || 0;
 
   const pendingAmount =
-    Number(pendingFinancial?.amount) || 0;
+    Number(
+      pendingFinancial?.amount
+    ) || 0;
 
   const refundedAmount =
-    Number(refundedFinancial?.amount) || 0;
+    Number(
+      refundedFinancial?.amount
+    ) || 0;
 
   const deliveredOrders =
     report?.status_breakdown.find(
-      (item) => item.status === "delivered"
+      (item) =>
+        item.status === "delivered"
     )?.count || 0;
 
   const preparingOrders =
     report?.status_breakdown.find(
-      (item) => item.status === "preparing"
+      (item) =>
+        item.status === "preparing"
     )?.count || 0;
 
   const outForDeliveryOrders =
     report?.status_breakdown.find(
       (item) =>
-        item.status === "out_for_delivery"
+        item.status ===
+        "out_for_delivery"
     )?.count || 0;
 
   const cancelledOrders =
     report?.status_breakdown.find(
-      (item) => item.status === "cancelled"
+      (item) =>
+        item.status === "cancelled"
     )?.count || 0;
 
   const completionRate =
@@ -326,31 +373,37 @@ function Reports() {
     {
       label: "Delivered",
       count: deliveredOrders,
-      className: "reports-bar--success",
+      className:
+        "reports-bar--success",
     },
     {
       label: "Preparing",
       count: preparingOrders,
-      className: "reports-bar--info",
+      className:
+        "reports-bar--info",
     },
     {
       label: "Out for Delivery",
-      count: outForDeliveryOrders,
-      className: "reports-bar--purple",
+      count:
+        outForDeliveryOrders,
+      className:
+        "reports-bar--purple",
     },
     {
       label: "Cancelled",
       count: cancelledOrders,
-      className: "reports-bar--danger",
+      className:
+        "reports-bar--danger",
     },
   ];
 
-  const maxStatusCount = Math.max(
-    ...orderStatuses.map(
-      (item) => item.count
-    ),
-    1
-  );
+  const maxStatusCount =
+    Math.max(
+      ...orderStatuses.map(
+        (item) => item.count
+      ),
+      1
+    );
 
   const paymentMethods =
     report?.payment_method_breakdown.map(
@@ -362,42 +415,54 @@ function Reports() {
       })
     ) || [];
 
-  const maxPaymentCount = Math.max(
-    ...paymentMethods.map(
-      (item) => item.count
-    ),
-    1
-  );
+  const maxPaymentCount =
+    Math.max(
+      ...paymentMethods.map(
+        (item) => item.count
+      ),
+      1
+    );
 
-  const dailySales = report?.daily_sales || [];
+  const dailySales =
+    report?.daily_sales || [];
 
-  const maxDailyRevenue = Math.max(
-    ...dailySales.map(
-      (item) => Number(item.revenue) || 0
-    ),
-    1
-  );
+  const maxDailyRevenue =
+    Math.max(
+      ...dailySales.map(
+        (item) =>
+          Number(item.revenue) || 0
+      ),
+      1
+    );
 
-  const topItems = report?.top_items || [];
+  const topItems =
+    report?.top_items || [];
 
-  const maxTopItemQuantity = Math.max(
-    ...topItems.map(
-      (item) => item.quantity
-    ),
-    1
-  );
+  const maxTopItemQuantity =
+    Math.max(
+      ...topItems.map(
+        (item) => item.quantity
+      ),
+      1
+    );
 
   const categoryPerformance =
-    report?.category_performance || [];
+    report?.category_performance ||
+    [];
 
   if (isLoading) {
     return (
       <section className="admin-page reports-page">
         <div className="reports-loading">
           <div className="reports-loading-spinner" />
-          <strong>Loading reports...</strong>
+
+          <strong>
+            Loading reports...
+          </strong>
+
           <span>
-            Fetching real restaurant data.
+            Fetching real restaurant
+            data.
           </span>
         </div>
       </section>
@@ -420,7 +485,9 @@ function Reports() {
 
           <button
             type="button"
-            onClick={() => void loadReports()}
+            onClick={() =>
+              void loadReports()
+            }
           >
             Try Again
           </button>
@@ -437,17 +504,21 @@ function Reports() {
             Business Intelligence
           </p>
 
-          <h1>Reports & Analytics</h1>
+          <h1>
+            Reports & Analytics
+          </h1>
 
           <p>
             Track restaurant performance,
-            revenue, orders, customers and
-            product trends.
+            revenue, orders, customers
+            and product trends.
           </p>
         </div>
 
         <div className="reports-period">
-          <span>Reporting Period</span>
+          <span>
+            Reporting Period
+          </span>
 
           <select
             value={period}
@@ -484,10 +555,14 @@ function Reports() {
           </div>
 
           <div>
-            <span>Total Revenue</span>
+            <span>
+              Total Revenue
+            </span>
 
             <strong>
-              {formatCurrency(totalRevenue)}
+              {formatCurrency(
+                totalRevenue
+              )}
             </strong>
 
             <small>
@@ -502,10 +577,13 @@ function Reports() {
           </div>
 
           <div>
-            <span>Total Orders</span>
+            <span>
+              Total Orders
+            </span>
 
             <strong>
-              {summary?.order_count || 0}
+              {summary?.order_count ||
+                0}
             </strong>
 
             <small>
@@ -520,7 +598,9 @@ function Reports() {
           </div>
 
           <div>
-            <span>Average Order</span>
+            <span>
+              Average Order
+            </span>
 
             <strong>
               {formatCurrency(
@@ -540,10 +620,13 @@ function Reports() {
           </div>
 
           <div>
-            <span>Active Customers</span>
+            <span>
+              Active Customers
+            </span>
 
             <strong>
-              {summary?.active_customers || 0}
+              {summary?.active_customers ||
+                0}
             </strong>
 
             <small>
@@ -557,62 +640,74 @@ function Reports() {
         <div className="reports-card reports-revenue-card">
           <div className="reports-card-header">
             <div>
-              <span>Revenue Overview</span>
+              <span>
+                Revenue Overview
+              </span>
 
-              <h2>Daily Revenue</h2>
+              <h2>
+                Daily Revenue
+              </h2>
             </div>
 
             <div className="reports-card-total">
-              {formatCurrency(totalRevenue)}
+              {formatCurrency(
+                totalRevenue
+              )}
             </div>
           </div>
 
-          {dailySales.length === 0 ? (
+          {dailySales.length ===
+          0 ? (
             <div className="reports-empty-chart">
-              No sales data for this period.
+              No sales data for this
+              period.
             </div>
           ) : (
             <div className="reports-chart">
-              {dailySales.map((item) => {
-                const revenue =
-                  Number(item.revenue) || 0;
+              {dailySales.map(
+                (item) => {
+                  const revenue =
+                    Number(
+                      item.revenue
+                    ) || 0;
 
-                const height =
-                  (revenue /
-                    maxDailyRevenue) *
-                  100;
+                  const height =
+                    (revenue /
+                      maxDailyRevenue) *
+                    100;
 
-                return (
-                  <div
-                    className="reports-chart-column"
-                    key={item.date}
-                  >
-                    <span className="reports-chart-value">
-                      {formatCompactCurrency(
-                        revenue
-                      ).replace(
-                        "Rs. ",
-                        ""
-                      )}
-                    </span>
+                  return (
+                    <div
+                      className="reports-chart-column"
+                      key={item.date}
+                    >
+                      <span className="reports-chart-value">
+                        {formatCompactCurrency(
+                          revenue
+                        ).replace(
+                          "Rs. ",
+                          ""
+                        )}
+                      </span>
 
-                    <div className="reports-chart-track">
-                      <div
-                        className="reports-chart-bar"
-                        style={{
-                          height: `${height}%`,
-                        }}
-                      />
+                      <div className="reports-chart-track">
+                        <div
+                          className="reports-chart-bar"
+                          style={{
+                            height: `${height}%`,
+                          }}
+                        />
+                      </div>
+
+                      <span className="reports-chart-label">
+                        {formatDateLabel(
+                          item.date
+                        )}
+                      </span>
                     </div>
-
-                    <span className="reports-chart-label">
-                      {formatDateLabel(
-                        item.date
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                }
+              )}
             </div>
           )}
         </div>
@@ -620,47 +715,53 @@ function Reports() {
         <div className="reports-card">
           <div className="reports-card-header">
             <div>
-              <span>Order Performance</span>
+              <span>
+                Order Performance
+              </span>
 
-              <h2>Order Status</h2>
+              <h2>
+                Order Status
+              </h2>
             </div>
 
             <BarChart3 size={20} />
           </div>
 
           <div className="reports-status-list">
-            {orderStatuses.map((item) => {
-              const width =
-                (item.count /
-                  maxStatusCount) *
-                100;
+            {orderStatuses.map(
+              (item) => {
+                const width =
+                  (item.count /
+                    maxStatusCount) *
+                  100;
 
-              return (
-                <div
-                  className="reports-status-item"
-                  key={item.label}
-                >
-                  <div className="reports-status-meta">
-                    <span>
-                      {item.label}
-                    </span>
+                return (
+                  <div
+                    className="reports-status-item"
+                    key={item.label}
+                  >
+                    <div className="reports-status-meta">
+                      <span>
+                        {item.label}
+                      </span>
 
-                    <strong>
-                      {item.count}
-                    </strong>
+                      <strong>
+                        {item.count}
+                      </strong>
+                    </div>
+
+                    <div className="reports-status-track">
+                      <div
+                        className={`reports-bar ${item.className}`}
+                        style={{
+                          width: `${width}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-
-                  <div className="reports-status-track">
-                    <div
-                      className={`reports-bar ${item.className}`}
-                      style={{
-                        width: `${width}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              }
+            )}
           </div>
 
           <div className="reports-completion">
@@ -671,7 +772,10 @@ function Reports() {
             </span>
 
             <strong>
-              {completionRate.toFixed(0)}%
+              {completionRate.toFixed(
+                0
+              )}
+              %
             </strong>
           </div>
         </div>
@@ -681,17 +785,23 @@ function Reports() {
         <div className="reports-card">
           <div className="reports-card-header">
             <div>
-              <span>Payments</span>
+              <span>
+                Payments
+              </span>
 
-              <h2>Payment Methods</h2>
+              <h2>
+                Payment Methods
+              </h2>
             </div>
 
             <CreditCard size={20} />
           </div>
 
-          {paymentMethods.length === 0 ? (
+          {paymentMethods.length ===
+          0 ? (
             <div className="reports-empty-state">
-              No payment data for this period.
+              No payment data for
+              this period.
             </div>
           ) : (
             <div className="reports-payment-list">
@@ -709,11 +819,15 @@ function Reports() {
                     >
                       <div className="reports-payment-meta">
                         <span>
-                          {method.label}
+                          {
+                            method.label
+                          }
                         </span>
 
                         <strong>
-                          {method.count}
+                          {
+                            method.count
+                          }
                         </strong>
                       </div>
 
@@ -740,7 +854,9 @@ function Reports() {
                 Financial Summary
               </span>
 
-              <h2>Payment Status</h2>
+              <h2>
+                Payment Status
+              </h2>
             </div>
           </div>
 
@@ -749,12 +865,15 @@ function Reports() {
               <div>
                 <CheckCircle2 size={18} />
 
-                <span>Paid</span>
+                <span>
+                  Paid
+                </span>
               </div>
 
               <strong>
                 {formatCurrency(
-                  paidFinancial?.amount || 0
+                  paidFinancial?.amount ||
+                    0
                 )}
               </strong>
             </div>
@@ -763,7 +882,9 @@ function Reports() {
               <div>
                 <Clock3 size={18} />
 
-                <span>Pending</span>
+                <span>
+                  Pending
+                </span>
               </div>
 
               <strong>
@@ -777,7 +898,9 @@ function Reports() {
               <div>
                 <XCircle size={18} />
 
-                <span>Refunded</span>
+                <span>
+                  Refunded
+                </span>
               </div>
 
               <strong>
@@ -797,75 +920,89 @@ function Reports() {
               Product Performance
             </span>
 
-            <h2>Top Selling Items</h2>
+            <h2>
+              Top Selling Items
+            </h2>
           </div>
 
           <ShoppingBag size={20} />
         </div>
 
-        {topItems.length === 0 ? (
+        {topItems.length ===
+        0 ? (
           <div className="reports-empty-state">
-            No product sales for this period.
+            No product sales for
+            this period.
           </div>
         ) : (
           <div className="reports-products">
-            {topItems.map((item, index) => {
-              const width =
-                (item.quantity /
-                  maxTopItemQuantity) *
-                100;
+            {topItems.map(
+              (item, index) => {
+                const width =
+                  (item.quantity /
+                    maxTopItemQuantity) *
+                  100;
 
-              return (
-                <div
-                  className="reports-product-row"
-                  key={`${item.menu_item_id}-${item.name}`}
-                >
-                  <div className="reports-product-rank">
-                    {String(index + 1).padStart(
-                      2,
-                      "0"
-                    )}
-                  </div>
+                return (
+                  <div
+                    className="reports-product-row"
+                    key={`${item.menu_item_id}-${item.name}`}
+                  >
+                    <div className="reports-product-rank">
+                      {String(
+                        index + 1
+                      ).padStart(
+                        2,
+                        "0"
+                      )}
+                    </div>
 
-                  <div className="reports-product-info">
-                    <div>
+                    <div className="reports-product-info">
+                      <div>
+                        <strong>
+                          {item.name}
+                        </strong>
+
+                        <span>
+                          {
+                            item.category
+                          }
+                        </span>
+                      </div>
+
+                      <div className="reports-product-progress">
+                        <div className="reports-product-track">
+                          <div
+                            className="reports-product-bar"
+                            style={{
+                              width: `${width}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="reports-product-quantity">
                       <strong>
-                        {item.name}
+                        {
+                          item.quantity
+                        }
                       </strong>
 
                       <span>
-                        {item.category}
+                        sold
                       </span>
                     </div>
 
-                    <div className="reports-product-progress">
-                      <div className="reports-product-track">
-                        <div
-                          className="reports-product-bar"
-                          style={{
-                            width: `${width}%`,
-                          }}
-                        />
-                      </div>
+                    <div className="reports-product-revenue">
+                      {formatCurrency(
+                        item.revenue
+                      )}
                     </div>
                   </div>
-
-                  <div className="reports-product-quantity">
-                    <strong>
-                      {item.quantity}
-                    </strong>
-
-                    <span>sold</span>
-                  </div>
-
-                  <div className="reports-product-revenue">
-                    {formatCurrency(
-                      item.revenue
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              }
+            )}
           </div>
         )}
       </div>
@@ -883,9 +1020,11 @@ function Reports() {
           </div>
         </div>
 
-        {categoryPerformance.length === 0 ? (
+        {categoryPerformance.length ===
+        0 ? (
           <div className="reports-empty-state">
-            No category data available.
+            No category data
+            available.
           </div>
         ) : (
           <div className="reports-category-grid">
@@ -893,36 +1032,52 @@ function Reports() {
               (category) => (
                 <div
                   className="reports-category-item"
-                  key={category.category_id}
+                  key={
+                    category.category_id
+                  }
                 >
                   <div className="reports-category-top">
                     <div>
                       <strong>
-                        {category.name}
+                        {
+                          category.name
+                        }
                       </strong>
 
                       <span>
-                        {category.items} menu{" "}
-                        {category.items === 1
+                        {
+                          category.items
+                        }{" "}
+                        menu{" "}
+                        {category.items ===
+                        1
                           ? "item"
                           : "items"}
                       </span>
                     </div>
 
-                    <BarChart3 size={18} />
+                    <BarChart3
+                      size={18}
+                    />
                   </div>
 
                   <div className="reports-category-metrics">
                     <div>
-                      <span>Orders</span>
+                      <span>
+                        Orders
+                      </span>
 
                       <strong>
-                        {category.orders}
+                        {
+                          category.orders
+                        }
                       </strong>
                     </div>
 
                     <div>
-                      <span>Revenue</span>
+                      <span>
+                        Revenue
+                      </span>
 
                       <strong>
                         {formatCompactCurrency(
@@ -940,7 +1095,9 @@ function Reports() {
 
       <div className="reports-summary-grid">
         <div className="reports-summary-item">
-          <span>Paid Orders</span>
+          <span>
+            Paid Orders
+          </span>
 
           <strong>
             {paidOrders}
@@ -968,10 +1125,13 @@ function Reports() {
         </div>
 
         <div className="reports-summary-item">
-          <span>Menu Items</span>
+          <span>
+            Menu Items
+          </span>
 
           <strong>
-            {summary?.total_menu_items || 0}
+            {summary?.total_menu_items ||
+              0}
           </strong>
         </div>
       </div>

@@ -11,9 +11,8 @@ import {
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-import {
-  adminRequest,
-} from "../api/adminApi";
+import { adminRequest } from "../api/adminApi";
+import { useAdminAuth } from "../context/AdminAuthContext";
 
 import "../styles/dashboard.css";
 
@@ -81,22 +80,31 @@ interface DashboardResponse {
   recent_orders: RecentOrder[];
 }
 
-function formatCurrency(value: number | string) {
-  const numericValue = Number(value) || 0;
+function formatCurrency(
+  value: number | string
+) {
+  const numericValue =
+    Number(value) || 0;
 
-  return new Intl.NumberFormat("en-PK", {
-    style: "currency",
-    currency: "PKR",
-    maximumFractionDigits: 0,
-  }).format(numericValue);
+  return new Intl.NumberFormat(
+    "en-PK",
+    {
+      style: "currency",
+      currency: "PKR",
+      maximumFractionDigits: 0,
+    }
+  ).format(numericValue);
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-PK", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(
+    "en-PK",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }
+  ).format(new Date(value));
 }
 
 function formatStatus(value: string) {
@@ -110,15 +118,24 @@ function formatStatus(value: string) {
     .join(" ");
 }
 
-function getStatusClass(status: string) {
+function getStatusClass(
+  status: string
+) {
   return status
     .toLowerCase()
     .replaceAll("_", "-");
 }
 
 function Dashboard() {
+  const {
+    isAuthenticated,
+    accessToken,
+  } = useAdminAuth();
+
   const [dashboard, setDashboard] =
-    useState<DashboardResponse | null>(null);
+    useState<DashboardResponse | null>(
+      null
+    );
 
   const [isLoading, setIsLoading] =
     useState(true);
@@ -130,27 +147,27 @@ function Dashboard() {
     let mounted = true;
 
     async function loadDashboard() {
+      if (
+        !accessToken ||
+        !isAuthenticated
+      ) {
+        if (mounted) {
+          setIsLoading(false);
+        }
+
+        return;
+      }
+
       try {
         setIsLoading(true);
         setError(null);
-
-        const token =
-          localStorage.getItem(
-            "pizza_palace_admin_access_token"
-          );
-
-        if (!token) {
-          throw new Error(
-            "Admin authentication token is missing."
-          );
-        }
 
         const response =
           await adminRequest<DashboardResponse>(
             "/dashboard/",
             {
               method: "GET",
-              token,
+              token: accessToken,
             }
           );
 
@@ -177,7 +194,10 @@ function Dashboard() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [
+    accessToken,
+    isAuthenticated,
+  ]);
 
   if (isLoading) {
     return (
@@ -191,8 +211,9 @@ function Dashboard() {
             <h1>Dashboard</h1>
 
             <p>
-              Loading Pizza Palace performance,
-              orders and customer activity...
+              Loading Pizza Palace
+              performance, orders and
+              customer activity...
             </p>
           </div>
         </div>
@@ -231,7 +252,8 @@ function Dashboard() {
         </div>
 
         <div className="dashboard-error">
-          {error || "Dashboard data is unavailable."}
+          {error ||
+            "Dashboard data is unavailable."}
         </div>
       </section>
     );
@@ -255,27 +277,32 @@ function Dashboard() {
     {
       label: "Pending",
       count: orders.pending,
-      className: "dashboard-status--pending",
+      className:
+        "dashboard-status--pending",
     },
     {
       label: "Preparing",
       count: orders.preparing,
-      className: "dashboard-status--preparing",
+      className:
+        "dashboard-status--preparing",
     },
     {
       label: "Out for Delivery",
       count: orders.out_for_delivery,
-      className: "dashboard-status--delivery",
+      className:
+        "dashboard-status--delivery",
     },
     {
       label: "Delivered",
       count: orders.delivered,
-      className: "dashboard-status--delivered",
+      className:
+        "dashboard-status--delivered",
     },
     {
       label: "Cancelled",
       count: orders.cancelled,
-      className: "dashboard-status--cancelled",
+      className:
+        "dashboard-status--cancelled",
     },
   ];
 
@@ -290,8 +317,9 @@ function Dashboard() {
           <h1>Dashboard</h1>
 
           <p>
-            Monitor Pizza Palace performance,
-            orders, customers and menu activity.
+            Monitor Pizza Palace
+            performance, orders,
+            customers and menu activity.
           </p>
         </div>
 
@@ -401,7 +429,8 @@ function Dashboard() {
           </div>
 
           <div className="dashboard-orders">
-            {recent_orders.length === 0 ? (
+            {recent_orders.length ===
+            0 ? (
               <div className="dashboard-empty">
                 No orders found.
               </div>
@@ -414,16 +443,22 @@ function Dashboard() {
                     className="dashboard-order"
                   >
                     <div className="dashboard-order__icon">
-                      <ShoppingBag size={18} />
+                      <ShoppingBag
+                        size={18}
+                      />
                     </div>
 
                     <div className="dashboard-order__info">
                       <strong>
-                        {order.order_number}
+                        {
+                          order.order_number
+                        }
                       </strong>
 
                       <span>
-                        {order.customer_name}
+                        {
+                          order.customer_name
+                        }
                       </span>
                     </div>
 
@@ -468,30 +503,34 @@ function Dashboard() {
           </div>
 
           <div className="dashboard-status-list">
-            {orderStatusData.map((item) => (
-              <div
-                key={item.label}
-                className="dashboard-status-row"
-              >
-                <div className="dashboard-status-row__label">
-                  <span
-                    className={`dashboard-status-dot ${item.className}`}
-                  />
+            {orderStatusData.map(
+              (item) => (
+                <div
+                  key={item.label}
+                  className="dashboard-status-row"
+                >
+                  <div className="dashboard-status-row__label">
+                    <span
+                      className={`dashboard-status-dot ${item.className}`}
+                    />
 
-                  <span>
-                    {item.label}
-                  </span>
+                    <span>
+                      {item.label}
+                    </span>
+                  </div>
+
+                  <strong>
+                    {item.count}
+                  </strong>
                 </div>
-
-                <strong>
-                  {item.count}
-                </strong>
-              </div>
-            ))}
+              )
+            )}
           </div>
 
           <div className="dashboard-status-total">
-            <span>Delivered Orders</span>
+            <span>
+              Delivered Orders
+            </span>
 
             <strong>
               {orders.delivered}
@@ -508,7 +547,9 @@ function Dashboard() {
                 Live data
               </p>
 
-              <h2>Restaurant Overview</h2>
+              <h2>
+                Restaurant Overview
+              </h2>
             </div>
           </div>
 
@@ -658,7 +699,8 @@ function Dashboard() {
                 </strong>
 
                 <small>
-                  {summary.total_menu_items} menu items
+                  {summary.total_menu_items}{" "}
+                  menu items
                 </small>
               </span>
 
@@ -670,7 +712,9 @@ function Dashboard() {
               className="dashboard-quick-action"
             >
               <span className="dashboard-quick-action__icon">
-                <ClipboardList size={19} />
+                <ClipboardList
+                  size={19}
+                />
               </span>
 
               <span>
@@ -679,7 +723,8 @@ function Dashboard() {
                 </strong>
 
                 <small>
-                  {summary.pending_orders} pending
+                  {summary.pending_orders}{" "}
+                  pending
                 </small>
               </span>
 
@@ -700,7 +745,8 @@ function Dashboard() {
                 </strong>
 
                 <small>
-                  {summary.active_customers} active
+                  {summary.active_customers}{" "}
+                  active
                 </small>
               </span>
 
@@ -712,7 +758,9 @@ function Dashboard() {
               className="dashboard-quick-action"
             >
               <span className="dashboard-quick-action__icon">
-                <TrendingUp size={19} />
+                <TrendingUp
+                  size={19}
+                />
               </span>
 
               <span>

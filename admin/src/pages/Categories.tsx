@@ -20,7 +20,12 @@ import type {
   FormEvent,
 } from "react";
 
-import { adminRequest } from "../api/adminApi";
+import {
+  API_ORIGIN,
+  adminRequest,
+} from "../api/adminApi";
+
+import { useAdminAuth } from "../context/AdminAuthContext";
 
 import "../styles/categories.css";
 
@@ -34,6 +39,7 @@ interface Category {
   description: string;
   image: string;
   itemCount: number;
+  activeItemCount: number;
   status: CategoryStatus;
 }
 
@@ -44,6 +50,7 @@ interface CategoryApi {
   image?: string | null;
   is_active: boolean;
   item_count?: number;
+  active_item_count?: number;
 }
 
 interface CategoriesResponse {
@@ -59,11 +66,9 @@ interface CategoryForm {
   status: CategoryStatus;
 }
 
-const ACCESS_TOKEN_KEY =
-  "pizza_palace_admin_access_token";
-
-const API_BASE_URL =
-  "http://127.0.0.1:8000";
+interface DeleteCategoryResponse {
+  detail?: string;
+}
 
 const emptyForm: CategoryForm = {
   name: "",
@@ -72,14 +77,6 @@ const emptyForm: CategoryForm = {
   imageFile: null,
   status: "Active",
 };
-
-function getAdminAccessToken(): string {
-  return (
-    localStorage.getItem(
-      ACCESS_TOKEN_KEY
-    ) || ""
-  );
-}
 
 function normalizeImageUrl(
   image?: string | null
@@ -97,10 +94,10 @@ function normalizeImageUrl(
   }
 
   if (image.startsWith("/")) {
-    return `${API_BASE_URL}${image}`;
+    return `${API_ORIGIN}${image}`;
   }
 
-  return `${API_BASE_URL}/${image}`;
+  return `${API_ORIGIN}/${image}`;
 }
 
 function getCategories(
@@ -136,6 +133,10 @@ function normalizeCategory(
     ),
     itemCount:
       Number(category.item_count) || 0,
+    activeItemCount:
+      Number(
+        category.active_item_count
+      ) || 0,
     status: category.is_active
       ? "Active"
       : "Inactive",
@@ -143,6 +144,11 @@ function normalizeCategory(
 }
 
 function Categories() {
+  const {
+    isAuthenticated,
+    accessToken,
+  } = useAdminAuth();
+
   const [categories, setCategories] =
     useState<Category[]>([]);
 
@@ -183,14 +189,8 @@ function Categories() {
 
   const loadCategories =
     useCallback(async () => {
-      const token =
-        getAdminAccessToken();
-
-      if (!token) {
+      if (!accessToken || !isAuthenticated) {
         setIsLoading(false);
-        setError(
-          "Admin authentication is required."
-        );
         return;
       }
 
@@ -206,7 +206,7 @@ function Categories() {
             "/menu/categories/",
             {
               method: "GET",
-              token,
+              token: accessToken,
             }
           );
 
@@ -227,11 +227,23 @@ function Categories() {
       } finally {
         setIsLoading(false);
       }
-    }, []);
+    }, [
+      accessToken,
+      isAuthenticated,
+    ]);
 
   useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+    if (!accessToken || !isAuthenticated) {
+      return;
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+       loadCategories();
+  }, [
+    accessToken,
+    isAuthenticated,
+    loadCategories,
+  ]);
 
   const filteredCategories =
     useMemo(() => {
@@ -302,7 +314,9 @@ function Categories() {
 
     setModalOpen(false);
     setEditingCategory(null);
-    setForm(emptyForm);
+    setForm({
+      ...emptyForm,
+    });
   };
 
   const handleImageUpload = (
@@ -363,10 +377,7 @@ function Categories() {
   ) => {
     event.preventDefault();
 
-    const token =
-      getAdminAccessToken();
-
-    if (!token) {
+    if (!accessToken) {
       setError(
         "Admin authentication is required."
       );
@@ -419,7 +430,7 @@ function Categories() {
           `/menu/categories/${editingCategory.id}/`,
           {
             method: "PATCH",
-            token,
+            token: accessToken,
             body: formData,
           }
         );
@@ -428,7 +439,7 @@ function Categories() {
           "/menu/categories/",
           {
             method: "POST",
-            token,
+            token: accessToken,
             body: formData,
           }
         );
@@ -451,27 +462,37 @@ function Categories() {
   const handleDelete = async (
     category: Category
   ) => {
-    if (category.itemCount > 0) {
+    if (category.activeItemCount > 0) {
+      const itemLabel =
+        category.activeItemCount === 1
+          ? "active menu item"
+          : "active menu items";
+
       window.alert(
-        `"${category.name}" contains ${category.itemCount} menu items and cannot be deleted.`
+        `"${category.name}" contains ${category.activeItemCount} ${itemLabel} and cannot be deleted.`
       );
 
       return;
     }
 
+    const hasHistoricalItems =
+      category.itemCount > 0;
+
+    const confirmationMessage =
+      hasHistoricalItems
+        ? `"${category.name}" has historical menu items. It will be archived instead of permanently deleted. Continue?`
+        : `Delete "${category.name}" permanently?`;
+
     const confirmed =
       window.confirm(
-        `Delete "${category.name}"?`
+        confirmationMessage
       );
 
     if (!confirmed) {
       return;
     }
 
-    const token =
-      getAdminAccessToken();
-
-    if (!token) {
+    if (!accessToken) {
       setError(
         "Admin authentication is required."
       );
@@ -482,22 +503,52 @@ function Categories() {
       setIsDeleting(category.id);
       setError("");
 
-      await adminRequest(
-        `/menu/categories/${category.id}/`,
-        {
-          method: "DELETE",
-          token,
-        }
-      );
+      const response =
+        await adminRequest<
+          DeleteCategoryResponse
+        >(
+          `/menu/categories/${category.id}/`,
+          {
+            method: "DELETE",
+            token: accessToken,
+          }
+        );
 
-      setCategories(
-        (current) =>
-          current.filter(
-            (item) =>
-              item.id !==
-              category.id
-          )
-      );
+      if (
+        !response ||
+        Object.keys(response).length === 0
+      ) {
+        setCategories(
+          (current) =>
+            current.filter(
+              (item) =>
+                item.id !==
+                category.id
+            )
+        );
+
+        return;
+      }
+
+      if (response.detail) {
+        setCategories(
+          (current) =>
+            current.map(
+              (item) =>
+                item.id === category.id
+                  ? {
+                      ...item,
+                      status:
+                        "Inactive",
+                    }
+                  : item
+            )
+        );
+
+        window.alert(
+          response.detail
+        );
+      }
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -512,10 +563,7 @@ function Categories() {
   const toggleStatus = async (
     category: Category
   ) => {
-    const token =
-      getAdminAccessToken();
-
-    if (!token) {
+    if (!accessToken) {
       setError(
         "Admin authentication is required."
       );
@@ -534,7 +582,7 @@ function Categories() {
         `/menu/categories/${category.id}/`,
         {
           method: "PATCH",
-          token,
+          token: accessToken,
           body: JSON.stringify({
             is_active:
               nextStatus === "Active",
@@ -644,7 +692,9 @@ function Categories() {
 
         <div className="category-stat">
           <span>Menu Items</span>
-          <strong>{totalItems}</strong>
+          <strong>
+            {totalItems}
+          </strong>
         </div>
       </div>
 

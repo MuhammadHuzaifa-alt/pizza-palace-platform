@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   useCallback,
@@ -18,6 +19,7 @@ import {
 
 interface AdminAuthContextValue {
   admin: AdminUser | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (
@@ -28,9 +30,9 @@ interface AdminAuthContextValue {
 }
 
 const AdminAuthContext =
-  createContext<AdminAuthContextValue | undefined>(
-    undefined
-  );
+  createContext<
+    AdminAuthContextValue | undefined
+  >(undefined);
 
 const ACCESS_TOKEN_KEY =
   "pizza_palace_admin_access_token";
@@ -46,36 +48,41 @@ function AdminAuthProvider({
   const [admin, setAdmin] =
     useState<AdminUser | null>(null);
 
+  const [accessToken, setAccessToken] =
+    useState<string | null>(null);
+
   const [isLoading, setIsLoading] =
     useState(true);
 
-  const clearAuthentication = useCallback(() => {
-    localStorage.removeItem(
-      ACCESS_TOKEN_KEY
-    );
+  const clearAuthentication =
+    useCallback(() => {
+      localStorage.removeItem(
+        ACCESS_TOKEN_KEY
+      );
 
-    localStorage.removeItem(
-      REFRESH_TOKEN_KEY
-    );
+      localStorage.removeItem(
+        REFRESH_TOKEN_KEY
+      );
 
-    setAdmin(null);
-  }, []);
+      setAdmin(null);
+      setAccessToken(null);
+    }, []);
 
   useEffect(() => {
     let mounted = true;
 
     async function restoreSession() {
-      const accessToken =
+      const storedAccessToken =
         localStorage.getItem(
           ACCESS_TOKEN_KEY
         );
 
-      const refreshToken =
+      const storedRefreshToken =
         localStorage.getItem(
           REFRESH_TOKEN_KEY
         );
 
-      if (!accessToken) {
+      if (!storedAccessToken) {
         if (mounted) {
           setIsLoading(false);
         }
@@ -83,15 +90,23 @@ function AdminAuthProvider({
         return;
       }
 
+      if (mounted) {
+        setAccessToken(
+          storedAccessToken
+        );
+      }
+
       try {
         const response =
-          await getAdminMe(accessToken);
+          await getAdminMe(
+            storedAccessToken
+          );
 
         if (mounted) {
           setAdmin(response.admin);
         }
       } catch {
-        if (!refreshToken) {
+        if (!storedRefreshToken) {
           clearAuthentication();
 
           if (mounted) {
@@ -104,11 +119,19 @@ function AdminAuthProvider({
         try {
           const refreshed =
             await refreshAdminToken(
-              refreshToken
+              storedRefreshToken
             );
+
+          if (!mounted) {
+            return;
+          }
 
           localStorage.setItem(
             ACCESS_TOKEN_KEY,
+            refreshed.access
+          );
+
+          setAccessToken(
             refreshed.access
           );
 
@@ -118,10 +141,14 @@ function AdminAuthProvider({
             );
 
           if (mounted) {
-            setAdmin(response.admin);
+            setAdmin(
+              response.admin
+            );
           }
         } catch {
-          clearAuthentication();
+          if (mounted) {
+            clearAuthentication();
+          }
         }
       } finally {
         if (mounted) {
@@ -145,7 +172,9 @@ function AdminAuthProvider({
       try {
         const response =
           await adminLogin(
-            email.trim().toLowerCase(),
+            email
+              .trim()
+              .toLowerCase(),
             password
           );
 
@@ -159,7 +188,13 @@ function AdminAuthProvider({
           response.refresh
         );
 
-        setAdmin(response.admin);
+        setAccessToken(
+          response.access
+        );
+
+        setAdmin(
+          response.admin
+        );
 
         return true;
       } catch {
@@ -173,30 +208,40 @@ function AdminAuthProvider({
 
   const logout = useCallback(
     async () => {
-      const accessToken =
-        localStorage.getItem(
-          ACCESS_TOKEN_KEY
-        );
+      /*
+       * Use the access token already held
+       * in React state instead of reading it
+       * from localStorage again.
+       */
+      const currentAccessToken =
+        accessToken;
 
       try {
-        if (accessToken) {
+        if (currentAccessToken) {
           await adminLogout(
-            accessToken
+            currentAccessToken
           );
         }
       } catch {
-        // The backend logout request can fail
-        // if the token has already expired.
+        /*
+         * Logout should still complete
+         * locally if the token has already
+         * expired or the backend is unavailable.
+         */
       } finally {
         clearAuthentication();
       }
     },
-    [clearAuthentication]
+    [
+      accessToken,
+      clearAuthentication,
+    ]
   );
 
   const value = useMemo(
     () => ({
       admin,
+      accessToken,
       isAuthenticated:
         Boolean(admin),
       isLoading,
@@ -205,6 +250,7 @@ function AdminAuthProvider({
     }),
     [
       admin,
+      accessToken,
       isLoading,
       login,
       logout,

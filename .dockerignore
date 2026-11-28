@@ -1,0 +1,30 @@
+cd D:\Pizza-palace
+
+@"
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.coverage
+
+backend/venv
+backend/.env
+backend/media
+backend/staticfiles
+backend/logs
+
+client/.env
+admin/.env
+
+*.sqlite3
+db.sqlite3
+*.log
+"@ | Set-Content .dockerignore
