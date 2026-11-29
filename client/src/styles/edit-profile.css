@@ -11,10 +11,6 @@
   color: #fff;
 }
 
-/* =========================================================
-   MAIN
-   ========================================================= */
-
 .edit-profile-main {
   width: 100%;
   padding: 110px 18px 70px;
@@ -46,9 +42,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    color 0.25s ease,
-    transform 0.25s ease;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 
 .edit-profile-back:hover {
@@ -154,7 +148,6 @@
   color: #fff;
   font-size: 20px;
   font-weight: 750;
-  letter-spacing: -0.02em;
 }
 
 .edit-profile-sidebar > p {
@@ -243,7 +236,6 @@
   color: #fff;
   font-size: 20px;
   font-weight: 750;
-  letter-spacing: -0.02em;
 }
 
 .edit-profile-form-heading p {
@@ -282,14 +274,14 @@
 }
 
 /* =========================================================
-   PREMIUM INPUT WRAPPER
+   INPUT WRAPPER
    ========================================================= */
 
 .edit-profile-input-wrapper {
   position: relative;
+  width: 100%;
 }
 
-/* Red accent line */
 .edit-profile-input-wrapper::after {
   content: "";
   position: absolute;
@@ -305,32 +297,40 @@
 }
 
 /* =========================================================
-   INPUTS
+   ALL FORM CONTROLS
    ========================================================= */
 
 .edit-profile-input-wrapper input,
 .edit-profile-input-wrapper textarea,
 .edit-profile-input-wrapper select {
+  display: block;
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 13px;
+
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   outline: none;
-  background:
+
+  border-radius: 13px;
+
+  /* FORCE DARK BACKGROUND */
+  background-color: #0b0b0b !important;
+  background-image:
     linear-gradient(
       135deg,
       rgba(255, 255, 255, 0.045),
-      rgba(255, 255, 255, 0.018)
-    ),
-    #0b0b0b;
-  color: #f5f5f5;
+      rgba(255, 255, 255, 0.012)
+    ) !important;
+
+  color: #f5f5f5 !important;
+
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
+
   transition:
     border-color 0.25s ease,
-    background 0.25s ease,
+    background-color 0.25s ease,
     box-shadow 0.25s ease,
     transform 0.25s ease;
 }
@@ -341,50 +341,62 @@
 }
 
 .edit-profile-input-wrapper textarea {
-  min-height: 120px;
-  padding: 15px 17px;
+  min-height: 125px;
+  padding: 16px 17px;
   resize: vertical;
 }
 
-/* Placeholder */
+/* =========================================================
+   PLACEHOLDER
+   ========================================================= */
 
 .edit-profile-input-wrapper input::placeholder,
 .edit-profile-input-wrapper textarea::placeholder {
-  color: #4f4f4f;
-  font-weight: 400;
+  color: #505050 !important;
+  opacity: 1;
 }
 
-/* Hover */
+/* =========================================================
+   HOVER
+   ========================================================= */
 
 .edit-profile-input-wrapper input:hover,
 .edit-profile-input-wrapper textarea:hover,
 .edit-profile-input-wrapper select:hover {
-  border-color: rgba(255, 255, 255, 0.17);
-  background:
+  border-color: rgba(255, 255, 255, 0.18) !important;
+
+  background-color: #0d0d0d !important;
+  background-image:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.055),
-      rgba(255, 255, 255, 0.02)
-    ),
-    #0d0d0d;
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.015)
+    ) !important;
 }
 
-/* Focus */
+/* =========================================================
+   FOCUS
+   ========================================================= */
 
 .edit-profile-input-wrapper input:focus,
 .edit-profile-input-wrapper textarea:focus,
 .edit-profile-input-wrapper select:focus {
-  border-color: rgba(230, 57, 57, 0.7);
-  background:
+  border-color: rgba(230, 57, 57, 0.75) !important;
+
+  background-color: #0d0d0d !important;
+  background-image:
     linear-gradient(
       135deg,
       rgba(230, 57, 57, 0.07),
-      rgba(255, 255, 255, 0.02)
-    ),
-    #0d0d0d;
+      rgba(255, 255, 255, 0.018)
+    ) !important;
+
+  color: #fff !important;
+
   box-shadow:
     0 0 0 3px rgba(230, 57, 57, 0.08),
-    0 10px 30px rgba(0, 0, 0, 0.2);
+    0 12px 30px rgba(0, 0, 0, 0.25);
+
   transform: translateY(-1px);
 }
 
@@ -392,14 +404,43 @@
   transform: scaleX(1);
 }
 
-/* Autofill */
+/* =========================================================
+   TEXTAREA SPECIFIC — DELIVERY ADDRESS
+   ========================================================= */
+
+.edit-profile-input-wrapper textarea {
+  appearance: none;
+  -webkit-appearance: none;
+
+  color-scheme: dark;
+
+  background-color: #0b0b0b !important;
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.045),
+      rgba(255, 255, 255, 0.012)
+    ) !important;
+}
+
+.edit-profile-input-wrapper textarea:focus {
+  background-color: #0d0d0d !important;
+}
+
+/* =========================================================
+   AUTOFILL
+   ========================================================= */
 
 .edit-profile-input-wrapper input:-webkit-autofill,
 .edit-profile-input-wrapper input:-webkit-autofill:hover,
-.edit-profile-input-wrapper input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #f5f5f5;
-  -webkit-box-shadow: 0 0 0 1000px #0d0d0d inset;
-  transition: background-color 9999s ease-in-out 0s;
+.edit-profile-input-wrapper input:-webkit-autofill:focus,
+.edit-profile-input-wrapper textarea:-webkit-autofill,
+.edit-profile-input-wrapper textarea:-webkit-autofill:hover,
+.edit-profile-input-wrapper textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5f5f5 !important;
+  -webkit-box-shadow: 0 0 0 1000px #0b0b0b inset !important;
+  box-shadow: 0 0 0 1000px #0b0b0b inset !important;
+  caret-color: #fff;
 }
 
 /* =========================================================
@@ -451,7 +492,6 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 750;
-  letter-spacing: 0.02em;
   cursor: pointer;
   transition:
     transform 0.25s ease,
@@ -490,11 +530,6 @@
   transform: translateY(-2px);
 }
 
-.edit-profile-save:active,
-.edit-profile-cancel:active {
-  transform: translateY(0);
-}
-
 /* =========================================================
    DISABLED
    ========================================================= */
@@ -502,7 +537,8 @@
 .edit-profile-save:disabled,
 .edit-profile-cancel:disabled,
 .edit-profile-input-wrapper input:disabled,
-.edit-profile-input-wrapper textarea:disabled {
+.edit-profile-input-wrapper textarea:disabled,
+.edit-profile-input-wrapper select:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
@@ -569,18 +605,10 @@
     padding: 38px;
   }
 
-  .edit-profile-form-heading {
-    margin-bottom: 30px;
-  }
-
   .edit-profile-fields {
     gap: 21px;
   }
 }
-
-/* =========================================================
-   LARGE DESKTOP
-   ========================================================= */
 
 @media (min-width: 1200px) {
   .edit-profile-layout {
