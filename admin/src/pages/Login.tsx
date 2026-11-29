@@ -5,13 +5,20 @@ import {
 
 import type { FormEvent } from "react";
 
+import pizzaPalaceLogo from "../assets/logo/pizza-palace-logo.jpg";
+
 import {
   Navigate,
   useLocation,
   useNavigate,
 } from "react-router-dom";
 
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+} from "lucide-react";
 
 import { useAdminAuth } from "../context/AdminAuthContext";
 
@@ -66,7 +73,7 @@ function Login() {
     );
   }
 
-  const handleSubmit = (
+  const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
@@ -74,7 +81,7 @@ function Login() {
     setError("");
     setIsSubmitting(true);
 
-    const success = login(
+    const success = await login(
       email,
       password
     );
@@ -100,7 +107,7 @@ function Login() {
         <div className="admin-login__brand">
           <div className="admin-login__logo">
             <img
-              src="/src/assets/logo/pizza-palace-logo.jpg"
+              src={pizzaPalaceLogo}
               alt="Pizza Palace"
             />
           </div>
@@ -216,8 +223,7 @@ function Login() {
           </button>
         </form>
 
-        <div className="admin-login__demo">
-        </div>
+        <div className="admin-login__demo"></div>
       </section>
     </main>
   );

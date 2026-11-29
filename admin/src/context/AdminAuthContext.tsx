@@ -197,8 +197,13 @@ function AdminAuthProvider({
         );
 
         return true;
-      } catch {
+      } catch (error) {
         clearAuthentication();
+
+        console.error(
+          "Admin login error:",
+          error
+        );
 
         return false;
       }
