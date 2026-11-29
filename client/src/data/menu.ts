@@ -1,3 +1,12 @@
+import burger from "../assets/images/burger.jpg";
+import familyDeal from "../assets/images/family-deal.jpg";
+import fries from "../assets/images/fries.jpg";
+import gallery1 from "../assets/images/gallery-1.jpg";
+import gallery2 from "../assets/images/gallery-2.jpg";
+import heroPizza from "../assets/images/hero-pizza.jpg";
+import pizzaCheese from "../assets/images/pizza-cheese.jpg";
+import pizzaPepperoni from "../assets/images/pizza-pepperoni.jpg";
+
 export type MenuItem = {
   id: string;
   name: string;
@@ -20,7 +29,7 @@ export const menuItems = [
       "Rich tomato sauce, mozzarella cheese and our signature pizza seasoning.",
     price: 1299,
     category: "Pizza",
-    image: "/src/assets/images/pizza-cheese.jpg",
+    image: pizzaCheese,
     isPopular: true,
   },
 
@@ -31,7 +40,7 @@ export const menuItems = [
       "Classic mozzarella pizza topped with premium pepperoni slices.",
     price: 1499,
     category: "Pizza",
-    image: "/src/assets/images/pizza-pepperoni.jpg",
+    image: pizzaPepperoni,
     isPopular: true,
   },
 
@@ -42,7 +51,7 @@ export const menuItems = [
       "Our signature pizza loaded with chicken, beef, vegetables and extra cheese.",
     price: 1699,
     category: "Pizza",
-    image: "/src/assets/images/hero-pizza.jpg",
+    image: heroPizza,
     isPopular: true,
   },
 
@@ -53,7 +62,7 @@ export const menuItems = [
       "Tender chicken tikka, onions, peppers and mozzarella on a crispy base.",
     price: 1599,
     category: "Pizza",
-    image: "/src/assets/images/pizza-chicken-tikka.jpg",
+    image: pizzaCheese,
   },
 
   {
@@ -63,7 +72,7 @@ export const menuItems = [
       "Spicy chicken, jalapeños, onions and melted mozzarella.",
     price: 1599,
     category: "Pizza",
-    image: "/src/assets/images/pizza-pepperoni.jpg",
+    image: pizzaPepperoni,
   },
 
   {
@@ -73,7 +82,7 @@ export const menuItems = [
       "Fresh vegetables, peppers, onions, tomatoes and mozzarella.",
     price: 1399,
     category: "Pizza",
-    image: "/src/assets/images/pizza-cheese.jpg",
+    image: pizzaCheese,
   },
 
   // -------------------------
@@ -87,7 +96,7 @@ export const menuItems = [
       "Juicy beef patty, fresh lettuce, tomato, cheese and house sauce.",
     price: 799,
     category: "Burgers",
-    image: "/src/assets/images/burger.jpg",
+    image: burger,
     isPopular: true,
   },
 
@@ -98,7 +107,7 @@ export const menuItems = [
       "Two juicy beef patties layered with melted cheese and signature sauce.",
     price: 999,
     category: "Burgers",
-    image: "/src/assets/images/burger.jpg",
+    image: burger,
     isPopular: true,
   },
 
@@ -109,7 +118,7 @@ export const menuItems = [
       "Golden crispy chicken fillet with lettuce and creamy house sauce.",
     price: 749,
     category: "Burgers",
-    image: "/src/assets/images/burger.jpg",
+    image: burger,
   },
 
   {
@@ -119,7 +128,7 @@ export const menuItems = [
       "Crispy spicy chicken, fresh lettuce and our signature spicy sauce.",
     price: 799,
     category: "Burgers",
-    image: "/src/assets/images/burger.jpg",
+    image: burger,
   },
 
   // -------------------------
@@ -133,7 +142,7 @@ export const menuItems = [
       "A generous family meal designed for sharing.",
     price: 1999,
     category: "Deals",
-    image: "/src/assets/images/family-deal.jpg",
+    image: familyDeal,
     isPopular: true,
   },
 
@@ -144,7 +153,7 @@ export const menuItems = [
       "Two large pizzas with sides and drinks for the whole group.",
     price: 2499,
     category: "Deals",
-    image: "/src/assets/images/family-deal.jpg",
+    image: familyDeal,
     isPopular: true,
   },
 
@@ -155,7 +164,7 @@ export const menuItems = [
       "A perfect combination of pizza, side and drinks for two.",
     price: 1499,
     category: "Deals",
-    image: "/src/assets/images/family-deal.jpg",
+    image: familyDeal,
   },
 
   {
@@ -165,7 +174,7 @@ export const menuItems = [
       "A satisfying lunch with your choice of main item and drink.",
     price: 699,
     category: "Deals",
-    image: "/src/assets/images/family-deal.jpg",
+    image: familyDeal,
   },
 
   // -------------------------
@@ -179,7 +188,7 @@ export const menuItems = [
       "Crispy fries topped with cheese and our signature sauces.",
     price: 499,
     category: "Sides",
-    image: "/src/assets/images/fries.jpg",
+    image: fries,
     isPopular: true,
   },
 
@@ -190,7 +199,7 @@ export const menuItems = [
       "Golden crispy fries lightly seasoned with our house seasoning.",
     price: 299,
     category: "Sides",
-    image: "/src/assets/images/fries.jpg",
+    image: fries,
   },
 
   {
@@ -200,7 +209,7 @@ export const menuItems = [
       "Crispy golden fries covered with melted cheese.",
     price: 399,
     category: "Sides",
-    image: "/src/assets/images/fries.jpg",
+    image: fries,
   },
 
   {
@@ -210,7 +219,7 @@ export const menuItems = [
       "Crispy fries loaded with cheese, sauces and special toppings.",
     price: 549,
     category: "Sides",
-    image: "/src/assets/images/fries.jpg",
+    image: fries,
     isPopular: true,
   },
 
@@ -225,7 +234,7 @@ export const menuItems = [
       "Rich chocolate dessert finished with a smooth creamy topping.",
     price: 399,
     category: "Desserts",
-    image: "/src/assets/images/gallery-2.jpg",
+    image: gallery2,
   },
 
   {
@@ -235,7 +244,7 @@ export const menuItems = [
       "Our special house dessert created for the perfect ending.",
     price: 449,
     category: "Desserts",
-    image: "/src/assets/images/gallery-2.jpg",
+    image: gallery2,
   },
 
   // -------------------------
@@ -249,7 +258,7 @@ export const menuItems = [
       "Chilled soft drink.",
     price: 120,
     category: "Drinks",
-    image: "/src/assets/images/gallery-1.jpg",
+    image: gallery1,
   },
 
   {
@@ -259,7 +268,7 @@ export const menuItems = [
       "Large chilled soft drink.",
     price: 180,
     category: "Drinks",
-    image: "/src/assets/images/gallery-1.jpg",
+    image: gallery1,
   },
 
   {
@@ -269,7 +278,7 @@ export const menuItems = [
       "Chilled bottled mineral water.",
     price: 100,
     category: "Drinks",
-    image: "/src/assets/images/gallery-1.jpg",
+    image: gallery1,
   },
 ];
 

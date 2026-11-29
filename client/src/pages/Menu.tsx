@@ -3,6 +3,13 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import pizzaCheese from "../assets/images/pizza-cheese.jpg";
+
+import burger from "../assets/images/burger.jpg";
+import familyDeal from "../assets/images/family-deal.jpg";
+import fries from "../assets/images/fries.jpg";
+import gallery1 from "../assets/images/gallery-1.jpg";
+import gallery2 from "../assets/images/gallery-2.jpg";
 
 import CategoryFilter from "../components/menu/CategoryFilter";
 import MenuGrid from "../components/menu/MenuGrid";
@@ -50,12 +57,12 @@ const categoryIcons: Record<string, string> = {
 };
 
 const fallbackImages: Record<string, string> = {
-  pizza: "/src/assets/images/pizza-cheese.jpg",
-  burgers: "/src/assets/images/burger.jpg",
-  sides: "/src/assets/images/fries.jpg",
-  desserts: "/src/assets/images/gallery-2.jpg",
-  drinks: "/src/assets/images/gallery-1.jpg",
-  deals: "/src/assets/images/family-deal.jpg",
+  pizza: pizzaCheese,
+  burgers: burger,
+  sides: fries,
+  desserts: gallery2,
+  drinks: gallery1,
+  deals: familyDeal,
 };
 
 function slugify(value: string) {
@@ -95,7 +102,7 @@ function getFallbackImage(categoryName: string) {
 
   return (
     fallbackImages[categorySlug] ||
-    "/src/assets/images/pizza-cheese.jpg"
+    pizzaCheese
   );
 }
 

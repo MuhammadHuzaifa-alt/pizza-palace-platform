@@ -1,3 +1,4 @@
+import familyDeal from "../assets/images/family-deal.jpg";
 export type Offer = {
   id: string;
   title: string;
@@ -18,7 +19,7 @@ export const offers: Offer[] = [
       "Bring everyone together with our generous family meal.",
     price: 1999,
     image:
-      "/src/assets/images/family-deal.jpg",
+      familyDeal,
     badge: "POPULAR",
   },
 
@@ -30,7 +31,7 @@ export const offers: Offer[] = [
       "The perfect spread for parties, friends and family gatherings.",
     price: 2499,
     image:
-      "/src/assets/images/family-deal.jpg",
+      familyDeal,
     badge: "BEST VALUE",
   },
 
@@ -42,6 +43,6 @@ export const offers: Offer[] = [
       "A delicious combination created for two.",
     price: 1499,
     image:
-      "/src/assets/images/family-deal.jpg",
+      familyDeal,
   },
 ];

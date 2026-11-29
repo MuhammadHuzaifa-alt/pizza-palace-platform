@@ -12,6 +12,7 @@ import {
 import type { MenuItem } from "../data/menu";
 import { apiRequest } from "../api/client";
 import { useAuth } from "./AuthContext";
+import pizzaCheese from "../assets/images/pizza-cheese.jpg";
 
 export type CartItem = MenuItem & {
   quantity: number;
@@ -148,7 +149,7 @@ function mapBackendCartItems(
       const image =
         nestedMenuItem?.image ||
         cartItem.menu_item_image ||
-        "/src/assets/images/pizza-cheese.jpg";
+        pizzaCheese;
 
       const description =
         nestedMenuItem?.description ||

@@ -1,3 +1,12 @@
+import entranceVideo from "../assets/experience/entrance/entrance.mp4";
+import entrancePoster from "../assets/experience/entrance/pizza-palace-entrance-master.jpg";
+
+import exteriorVideo from "../assets/experience/exterior/exterior.mp4";
+import exteriorPoster from "../assets/experience/exterior/pizza-palace-exterior-master.jpg";
+
+import interiorVideo from "../assets/experience/interior/interior.mp4";
+import interiorPoster from "../assets/experience/interior/pizza-palace-interior-master.jpg";
+
 export const restaurant = {
   name: "Pizza Palace",
 
@@ -21,33 +30,33 @@ export const restaurant = {
   city: "Islamabad",
 
   openingHours: {
-    monday: "11:00 AM – 11:00 PM",
-    tuesday: "11:00 AM – 11:00 PM",
-    wednesday: "11:00 AM – 11:00 PM",
-    thursday: "11:00 AM – 11:00 PM",
-    friday: "11:00 AM – 12:00 AM",
-    saturday: "11:00 AM – 12:00 AM",
-    sunday: "11:00 AM – 11:00 PM",
+    monday: "11:00 AM - 11:00 PM",
+    tuesday: "11:00 AM - 11:00 PM",
+    wednesday: "11:00 AM - 11:00 PM",
+    thursday: "11:00 AM - 11:00 PM",
+    friday: "11:00 AM - 12:00 AM",
+    saturday: "11:00 AM - 12:00 AM",
+    sunday: "11:00 AM - 11:00 PM",
   },
 
   experience: {
     exterior:
-      "/src/assets/experience/exterior/exterior.mp4",
+      exteriorVideo,
 
     exteriorPoster:
-      "/src/assets/experience/exterior/pizza-palace-exterior-master.jpg",
+      exteriorPoster,
 
     entrance:
-      "/src/assets/experience/entrance/entrance.mp4",
+      entranceVideo,
 
     entrancePoster:
-      "/src/assets/experience/entrance/pizza-palace-entrance-master.jpg",
+      entrancePoster,
 
     interior:
-      "/src/assets/experience/interior/interior.mp4",
+      interiorVideo,
 
     interiorPoster:
-      "/src/assets/experience/interior/pizza-palace-interior-master.jpg",
+      interiorPoster,
   },
 
   social: {
